@@ -1,8 +1,5 @@
-// ── Module-level filter state shared across all plots ────────────────────────
+// ── Species filter state (shared across all plots) ───────────────────────────
 const activeSpecies = new Set(['setosa', 'versicolor', 'virginica']);
-let   scatterDots   = null;
-const histBarsMap   = { setosa: [], versicolor: [], virginica: [] };
-let   corrDots      = null;
 
 document.addEventListener('DOMContentLoaded', () => {
   const data = window.IRIS_DATA;
@@ -20,7 +17,7 @@ function initSpeciesFilter(data) {
     btn.addEventListener('click', () => {
       const sp = btn.dataset.sp;
       if (activeSpecies.has(sp)) {
-        if (activeSpecies.size === 1) return;    // always keep at least one active
+        if (activeSpecies.size === 1) return;   // always keep at least one
         activeSpecies.delete(sp);
         btn.classList.remove('active');
       } else {
@@ -37,31 +34,30 @@ function initSpeciesFilter(data) {
 function syncFilterCount(data) {
   const n  = data.filter(d => activeSpecies.has(d.species)).length;
   const el = document.getElementById('filter-count');
-  if (!el) return;
-  el.textContent = n === data.length
-    ? `Showing all ${data.length} samples`
-    : `Showing ${n} of ${data.length} samples`;
+  if (el) {
+    el.textContent = n === data.length
+      ? `Showing all ${data.length} samples`
+      : `Showing ${n} of ${data.length} samples`;
+  }
 }
 
+// Live DOM queries — always finds current elements regardless of when they were created
 function applySpeciesFilter() {
   // Main scatter
-  if (scatterDots) {
-    scatterDots
-      .attr('opacity',        d => activeSpecies.has(d.species) ? 0.82 : 0)
-      .attr('pointer-events', d => activeSpecies.has(d.species) ? 'all' : 'none');
-  }
-  // Histogram bars (4 features × 3 species)
-  window.IRIS_SPECIES.forEach(sp => {
-    histBarsMap[sp].forEach(sel =>
-      sel.attr('opacity', activeSpecies.has(sp) ? 0.55 : 0)
-    );
+  d3.select('#iris-scatter').selectAll('circle')
+    .attr('opacity',        d => activeSpecies.has(d.species) ? 0.82 : 0)
+    .attr('pointer-events', d => activeSpecies.has(d.species) ? 'all' : 'none');
+
+  // Histograms — bars have class hist-bar-{species} set in initHistograms
+  ['setosa', 'versicolor', 'virginica'].forEach(sp => {
+    d3.selectAll(`.hist-bar-${sp}`)
+      .attr('opacity', activeSpecies.has(sp) ? 0.55 : 0);
   });
-  // Correlation scatter
-  if (corrDots) {
-    corrDots
-      .attr('opacity',        d => activeSpecies.has(d.species) ? 0.72 : 0)
-      .attr('pointer-events', d => activeSpecies.has(d.species) ? 'all' : 'none');
-  }
+
+  // Correlation scatter (SVG is re-created on each cell click; query live DOM)
+  d3.select('#corr-scatter').selectAll('circle')
+    .attr('opacity',        d => activeSpecies.has(d.species) ? 0.72 : 0)
+    .attr('pointer-events', d => activeSpecies.has(d.species) ? 'all' : 'none');
 }
 
 // ── Interactive Scatter Plot ─────────────────────────────────────────────────
@@ -99,7 +95,7 @@ function initScatter(data) {
     .attr('transform', 'rotate(-90)').attr('x', -H / 2).attr('y', -42)
     .attr('text-anchor', 'middle').attr('fill', '#64748B').attr('font-size', '12px');
 
-  scatterDots = svg.selectAll('circle')
+  svg.selectAll('circle')
     .data(data)
     .enter().append('circle')
     .attr('r', 5)
@@ -150,7 +146,7 @@ function initScatter(data) {
     xLabelEl.text(labels[xF]);
     yLabelEl.text(labels[yF]);
 
-    scatterDots.transition().duration(400)
+    svg.selectAll('circle').transition().duration(400)
       .attr('cx', d => xSc(d[xF]))
       .attr('cy', d => ySc(d[yF]));
   }
@@ -206,20 +202,19 @@ function initHistograms(data) {
       .append('g')
       .attr('transform', `translate(${margin.left},${margin.top})`);
 
-    // Draw back-to-front; store selections for filter updates
+    // Back-to-front draw order; class hist-bar-{sp} is the filter hook
     ['virginica', 'versicolor', 'setosa'].forEach(sp => {
-      const bins   = binner(data.filter(d => d.species === sp));
-      const barSel = svg.selectAll(`.bar-${sp}-${feature}`)
+      const bins = binner(data.filter(d => d.species === sp));
+      svg.selectAll(null)
         .data(bins)
         .enter().append('rect')
-        .attr('class', `bar-${sp}-${feature}`)
+        .attr('class', `hist-bar hist-bar-${sp}`)
         .attr('x',      b => xSc(b.x0) + 0.5)
         .attr('width',  b => Math.max(0, xSc(b.x1) - xSc(b.x0) - 1))
         .attr('y',      b => ySc(b.length))
         .attr('height', b => Math.max(0, H - ySc(b.length)))
         .attr('fill', colors[sp])
         .attr('opacity', 0.55);
-      histBarsMap[sp].push(barSel);
     });
 
     svg.append('g').attr('transform', `translate(0,${H})`)
@@ -259,7 +254,7 @@ function renderStatsTable(data) {
           <tr>
             <th>Feature</th>
             <th title="Average value">Mean</th>
-            <th title="Standard deviation — spread around the mean">Std</th>
+            <th title="Standard deviation">Std</th>
             <th>Min</th>
             <th>Max</th>
           </tr>
@@ -317,8 +312,8 @@ function initCorrelation(data) {
   const colors   = window.IRIS_COLORS;
 
   const shortLabel = {
-    sepal_length: 'Sepal L', sepal_width: 'Sepal W',
-    petal_length: 'Petal L', petal_width: 'Petal W',
+    sepal_length: 'Sepal L', sepal_width:  'Sepal W',
+    petal_length: 'Petal L', petal_width:  'Petal W',
   };
 
   const matrix = {};
@@ -485,7 +480,7 @@ function drawCorrScatter(data, xField, yField, r, labels, colors) {
     .call(d3.axisLeft(ySc).ticks(5).tickSize(-iw).tickFormat(''))
     .call(el => { el.select('.domain').remove(); el.selectAll('.tick line').attr('stroke', '#E2E8F0'); });
 
-  // Trend line always over all 150 points (domain reference)
+  // Trend line over all 150 points (domain reference stays fixed)
   const xm = d3.mean(xs), ym = d3.mean(ys);
   const slope = d3.sum(xs.map((x, k) => (x - xm) * (ys[k] - ym))) /
                 d3.sum(xs.map(x => (x - xm) ** 2));
@@ -496,13 +491,14 @@ function drawCorrScatter(data, xField, yField, r, labels, colors) {
     .attr('x2', xSc(x1)).attr('y2', ySc(slope * x1 + ic))
     .attr('stroke', '#374151').attr('stroke-width', 2).attr('stroke-dasharray', '6,3');
 
-  // Dots — respect current filter state
-  corrDots = g.selectAll('circle').data(data).join('circle')
+  // Dots — respect the active filter immediately on draw
+  g.selectAll('circle').data(data).join('circle')
     .attr('r', 3.5)
     .attr('cx', d => xSc(d[xField]))
     .attr('cy', d => ySc(d[yField]))
     .attr('fill', d => colors[d.species])
     .attr('opacity', d => activeSpecies.has(d.species) ? 0.72 : 0)
+    .attr('pointer-events', d => activeSpecies.has(d.species) ? 'all' : 'none')
     .attr('stroke', 'white').attr('stroke-width', 0.5);
 
   g.append('text')
