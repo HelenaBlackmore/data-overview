@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Classification Metrics — ML Evaluation Guide</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="index.html">ML Evaluation Guide</a>
+    <ul class="nav-links">
+      <li><a href="explore.html">Explore Data</a></li>
+      <li><a href="preprocess.html">Data Prep</a></li>
+      <li><a href="regression.html">Regression</a></li>
+      <li><a href="classification.html" class="active">Classification</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+  <div class="page-header">
+    <p class="breadcrumb"><a href="index.html">Home</a> / Classification Metrics</p>
+    <h1>Classification Metrics</h1>
+    <p>Classification models sort things into categories. These metrics reveal whether they're doing it well.</p>
+  </div>
+
+  <!-- ── SECTION 1: Confusion Matrix ── -->
+  <section class="section">
+    <div class="section-title">The Confusion Matrix</div>
+    <p class="section-desc">Every prediction lands in one of four buckets. <strong>Use the + / − buttons</strong> to adjust counts and watch metrics update live.</p>
+
+    <div class="card">
+      <div class="viz-grid">
+        <div>
+          <div class="cm-grid">
+            <div class="cm-corner"></div>
+            <div class="cm-col-hdr">Predicted Positive</div>
+            <div class="cm-col-hdr">Predicted Negative</div>
+
+            <div class="cm-row-hdr">Actual Positive</div>
+            <div class="cm-cell cm-tp">
+              <span class="cm-name">True Positive</span>
+              <span class="cm-count" id="cm-tp">45</span>
+              <div class="cm-btns">
+                <button class="cm-btn" onclick="adjustCM('tp',-5)">−</button>
+                <button class="cm-btn" onclick="adjustCM('tp',+5)">+</button>
+              </div>
+            </div>
+            <div class="cm-cell cm-fn">
+              <span class="cm-name">False Negative</span>
+              <span class="cm-count" id="cm-fn">15</span>
+              <div class="cm-btns">
+                <button class="cm-btn" onclick="adjustCM('fn',-5)">−</button>
+                <button class="cm-btn" onclick="adjustCM('fn',+5)">+</button>
+              </div>
+            </div>
+
+            <div class="cm-row-hdr">Actual Negative</div>
+            <div class="cm-cell cm-fp">
+              <span class="cm-name">False Positive</span>
+              <span class="cm-count" id="cm-fp">10</span>
+              <div class="cm-btns">
+                <button class="cm-btn" onclick="adjustCM('fp',-5)">−</button>
+                <button class="cm-btn" onclick="adjustCM('fp',+5)">+</button>
+              </div>
+            </div>
+            <div class="cm-cell cm-tn">
+              <span class="cm-name">True Negative</span>
+              <span class="cm-count" id="cm-tn">130</span>
+              <div class="cm-btns">
+                <button class="cm-btn" onclick="adjustCM('tn',-5)">−</button>
+                <button class="cm-btn" onclick="adjustCM('tn',+5)">+</button>
+              </div>
+            </div>
+          </div>
+          <p class="hint" style="margin-top:.75rem;">💡 Try the "Imbalanced" preset to see why 95% accuracy can be misleading.</p>
+        </div>
+
+        <div>
+          <div class="metric-badges">
+            <div class="badge accuracy">  <span class="lbl">Accuracy</span>  <span class="val" id="m-accuracy">—</span>  </div>
+            <div class="badge precision"> <span class="lbl">Precision</span> <span class="val" id="m-precision">—</span> </div>
+            <div class="badge recall">    <span class="lbl">Recall</span>    <span class="val" id="m-recall">—</span>    </div>
+            <div class="badge f1">        <span class="lbl">F1 Score</span>  <span class="val" id="m-f1">—</span>        </div>
+          </div>
+          <div style="margin-top:1.25rem; display:flex; flex-direction:column; gap:.5rem;">
+            <button class="btn btn-outline" onclick="loadPreset('balanced')">Balanced data</button>
+            <button class="btn btn-outline" onclick="loadPreset('highrecall')">High recall model</button>
+            <button class="btn btn-outline" onclick="loadPreset('imbalanced')">Imbalanced data ⚠️</button>
+          </div>
+          <div id="cm-warning" style="display:none;" class="warn-box" style="margin-top:.75rem;">
+            <strong>The accuracy trap!</strong> This model predicts "Negative" almost always.
+            95% accuracy looks great — but Recall shows it catches almost no positive cases.
+          </div>
+          <div class="formula" style="margin-top:1rem;">
+            <span class="c-acc">Accuracy</span>  = (TP+TN) / total<br>
+            <span class="c-prec">Precision</span> = TP / (TP+FP)<br>
+            <span class="c-rec">Recall</span>    = TP / (TP+FN)<br>
+            <span class="c-f1">F1</span>        = 2 × P×R / (P+R)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="metric-info-grid" style="margin-top:1.25rem;">
+      <div class="metric-info-card accuracy">
+        <h4 style="color:var(--c-accuracy)">Accuracy</h4>
+        <code>(TP + TN) / total</code>
+        <p>Fraction of all predictions that were correct. Simple — but misleading when classes are imbalanced.</p>
+      </div>
+      <div class="metric-info-card precision">
+        <h4 style="color:var(--c-precision)">Precision</h4>
+        <code>TP / (TP + FP)</code>
+        <p>Of all "Positive" predictions, how many were right? High precision → few false alarms. Important when false positives are costly (spam filters).</p>
+      </div>
+      <div class="metric-info-card recall">
+        <h4 style="color:var(--c-recall)">Recall</h4>
+        <code>TP / (TP + FN)</code>
+        <p>Of all actual Positives, how many did the model catch? High recall → few missed cases. Important when false negatives are costly (disease screening).</p>
+      </div>
+      <div class="metric-info-card f1">
+        <h4 style="color:var(--c-f1)">F1 Score</h4>
+        <code>2 × (P × R) / (P + R)</code>
+        <p>The harmonic mean of Precision and Recall. Use when you need one number that balances both. Punishes extreme imbalance between P and R.</p>
+      </div>
+    </div>
+    <div class="explainer">
+      <strong>Precision vs Recall tradeoff:</strong> Flagging more things as Positive raises Recall but drops Precision. Being more selective raises Precision but misses cases. F1 rewards a good balance.
+    </div>
+  </section>
+
+  <!-- ── SECTION 2: ROC Curve (toy) ── -->
+  <section class="section">
+    <div class="section-title">ROC Curve &amp; AUC — Toy Model</div>
+    <p class="section-desc">Most classifiers output a probability score. You choose a <em>threshold</em> to decide when to say "Positive". The ROC curve shows every possible tradeoff across all thresholds.</p>
+
+    <div class="card">
+      <div class="viz-grid">
+        <div>
+          <div id="roc-plot" class="chart-container"></div>
+        </div>
+        <div>
+          <div class="metric-badges">
+            <div class="badge auc"><span class="lbl">AUC</span><span class="val" id="roc-auc">—</span></div>
+          </div>
+          <div class="slider-wrap" style="margin-top:1rem;">
+            <label>Decision Threshold <span id="threshold-val-roc">0.50</span></label>
+            <input type="range" id="threshold-slider" min="0" max="1" step="0.01" value="0.5">
+          </div>
+          <div class="threshold-info">
+            <div class="ti-row"><span class="ti-label">True Positive Rate</span><span class="ti-val" id="ti-tpr">—</span></div>
+            <div class="ti-row"><span class="ti-label">False Positive Rate</span><span class="ti-val" id="ti-fpr">—</span></div>
+            <div class="ti-row"><span class="ti-label">Threshold</span><span class="ti-val" id="ti-t">—</span></div>
+          </div>
+          <div class="formula" style="margin-top:1rem;">
+            TPR = TP / (TP + FN)<br>
+            FPR = FP / (FP + TN)<br><br>
+            AUC = area under ROC curve
+          </div>
+          <div class="explainer" style="margin-top:.75rem;">
+            <strong>AUC = 1.0</strong>: perfect classifier.<br>
+            <strong>AUC = 0.5</strong>: no better than random guessing (the diagonal).
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SECTION 3: PR Curve (toy) ── -->
+  <section class="section">
+    <div class="section-title">Precision-Recall Curve — Toy Model</div>
+    <p class="section-desc">Same threshold slider, different plot. Toggle class balance to see why PR curves matter for rare events.</p>
+
+    <div class="card">
+      <div class="viz-grid">
+        <div>
+          <div class="toggle-group" style="margin-bottom:.75rem;">
+            <button class="toggle-btn active" id="pr-balanced-btn" onclick="setPRMode('balanced')">Balanced (50/50)</button>
+            <button class="toggle-btn" id="pr-imbal-btn" onclick="setPRMode('imbalanced')">Imbalanced (5% positive)</button>
+          </div>
+          <div id="pr-plot" class="chart-container"></div>
+        </div>
+        <div>
+          <div class="metric-badges">
+            <div class="badge precision"><span class="lbl">Precision</span><span class="val" id="pr-precision">—</span></div>
+            <div class="badge recall">   <span class="lbl">Recall</span>   <span class="val" id="pr-recall">—</span>   </div>
+          </div>
+          <div class="threshold-info" style="margin-top:1rem;">
+            <div class="ti-row"><span class="ti-label">Threshold</span><span class="ti-val" id="pr-threshold-val">—</span></div>
+            <div class="ti-row"><span class="ti-label">Class ratio</span><span class="ti-val" id="pr-ratio-val">1 : 1</span></div>
+          </div>
+          <div id="pr-imbal-warning" style="display:none;" class="warn-box" style="margin-top:.75rem;">
+            <strong>ROC looks similar — but Precision collapses!</strong> With only 5% positives, even a few false positives wreck precision. This is why PR curves are preferred for rare-event problems.
+          </div>
+          <div class="explainer" style="margin-top:.75rem;">
+            <strong>Use PR curves when positives are rare</strong> — fraud, disease, anomalies. The ROC curve can hide poor precision on imbalanced data.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="warn-box" style="margin-top:1.25rem;">
+      <strong>ROC vs PR — which to use?</strong> Use <strong>ROC/AUC</strong> for roughly balanced classes. Use <strong>PR curves</strong> when positives are rare (fraud, cancer diagnosis, anomaly detection).
+    </div>
+  </section>
+
+  <!-- ── SECTION 4: Iris Applied ── -->
+  <section class="section">
+    <div class="iris-section-badge">🌸 Applied to the Iris Dataset</div>
+    <div class="section-title">Versicolor vs Virginica — using Petal Length</div>
+    <p class="section-desc">
+      Can we tell these two species apart using petal length alone?
+      Drag the threshold slider and watch the confusion matrix and ROC point update in real time.
+      <a href="explore.html" style="color:var(--accent);">Explore the data →</a>
+    </p>
+
+    <!-- Threshold histogram + confusion matrix -->
+    <div class="card">
+      <div class="viz-grid">
+        <div>
+          <p style="font-size:.85rem; font-weight:600; margin-bottom:.4rem;">Petal Length distribution</p>
+          <div id="iris-hist-plot" class="chart-container"></div>
+          <div class="slider-wrap">
+            <label>Threshold: classify ≥ this as <span style="color:#10B981; font-weight:700;">Virginica</span> <span id="iris-thresh-label">4.90 cm</span></label>
+            <input type="range" id="iris-threshold-slider" min="2.9" max="7.0" step="0.05" value="4.9">
+          </div>
+          <p class="hint">The orange line separates "predicted Versicolor" (left) from "predicted Virginica" (right). Move it to see how accuracy changes.</p>
+        </div>
+        <div>
+          <!-- Compact read-only confusion matrix -->
+          <p style="font-size:.82rem; font-weight:600; margin-bottom:.5rem; color:var(--muted);">Confusion Matrix at current threshold</p>
+          <div class="iris-cm-grid">
+            <div></div>
+            <div class="cm-col-hdr">Pred Virginica</div>
+            <div class="cm-col-hdr">Pred Versicolor</div>
+            <div class="cm-row-hdr">Act Virginica</div>
+            <div class="cm-cell cm-tp" style="min-height:70px;">
+              <span class="cm-name">TP</span>
+              <span class="cm-count" id="iris-tp">—</span>
+            </div>
+            <div class="cm-cell cm-fn" style="min-height:70px;">
+              <span class="cm-name">FN</span>
+              <span class="cm-count" id="iris-fn">—</span>
+            </div>
+            <div class="cm-row-hdr">Act Versicolor</div>
+            <div class="cm-cell cm-fp" style="min-height:70px;">
+              <span class="cm-name">FP</span>
+              <span class="cm-count" id="iris-fp">—</span>
+            </div>
+            <div class="cm-cell cm-tn" style="min-height:70px;">
+              <span class="cm-name">TN</span>
+              <span class="cm-count" id="iris-tn">—</span>
+            </div>
+          </div>
+
+          <div class="metric-badges" style="margin-top:.75rem;">
+            <div class="badge accuracy">  <span class="lbl">Accuracy</span>  <span class="val" id="iris-accuracy">—</span>  </div>
+            <div class="badge precision"> <span class="lbl">Precision</span> <span class="val" id="iris-precision">—</span> </div>
+            <div class="badge recall">    <span class="lbl">Recall</span>    <span class="val" id="iris-recall">—</span>    </div>
+            <div class="badge f1">        <span class="lbl">F1</span>        <span class="val" id="iris-f1">—</span>        </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROC from real iris data -->
+    <div class="card" style="margin-top:1rem;">
+      <div class="viz-grid">
+        <div>
+          <p style="font-size:.85rem; font-weight:600; margin-bottom:.4rem;">ROC Curve (computed from real Iris data)</p>
+          <div id="iris-roc-plot" class="chart-container"></div>
+          <p class="hint">The orange dot shows where the current threshold sits on the ROC curve. Move the slider above to update it.</p>
+        </div>
+        <div>
+          <div class="metric-badges">
+            <div class="badge auc"><span class="lbl">AUC</span><span class="val" id="iris-roc-auc">—</span></div>
+          </div>
+
+          <div class="threshold-info" style="margin-top:1rem;">
+            <div class="ti-row"><span class="ti-label">Threshold (petal length)</span><span class="ti-val" id="iris-ti-t">—</span></div>
+            <div class="ti-row"><span class="ti-label">TPR (Recall)</span><span class="ti-val" id="iris-ti-tpr">—</span></div>
+            <div class="ti-row"><span class="ti-label">FPR</span><span class="ti-val" id="iris-ti-fpr">—</span></div>
+          </div>
+
+          <details class="code-block" style="margin-top:1rem;">
+            <summary><span class="arrow">▶</span> Python · scikit-learn</summary>
+            <pre><code class="language-python">import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.metrics import (confusion_matrix, accuracy_score,
+                              precision_score, recall_score,
+                              f1_score, roc_auc_score, roc_curve)
+
+iris = load_iris()
+
+# Versicolor (1) vs Virginica (2) — petal length as score
+mask   = iris.target > 0
+X      = iris.data[mask, 2]       # petal_length
+y_true = (iris.target[mask] == 2) # 1 = virginica
+
+# Normalise score to [0, 1]
+scores = (X - X.min()) / (X.max() - X.min())
+
+# Choose a threshold (e.g. classify top 50% as virginica)
+threshold = 0.5
+y_pred = (scores >= threshold).astype(int)
+
+print("Confusion matrix:")
+print(confusion_matrix(y_true, y_pred))
+
+print(f"\nAccuracy:  {accuracy_score(y_true, y_pred):.4f}")
+print(f"Precision: {precision_score(y_true, y_pred):.4f}")
+print(f"Recall:    {recall_score(y_true, y_pred):.4f}")
+print(f"F1:        {f1_score(y_true, y_pred):.4f}")
+print(f"ROC-AUC:   {roc_auc_score(y_true, scores):.4f}")
+
+# Full ROC curve
+fpr, tpr, thresholds = roc_curve(y_true, scores)
+import matplotlib.pyplot as plt
+plt.figure(figsize=(6, 5))
+plt.plot(fpr, tpr, lw=2, label=f'AUC = {roc_auc_score(y_true, scores):.3f}')
+plt.plot([0,1],[0,1],'--', color='#CBD5E1')
+plt.xlabel('False Positive Rate')
+plt.ylabel('True Positive Rate')
+plt.title('ROC Curve — Versicolor vs Virginica')
+plt.legend()
+plt.tight_layout()
+plt.show()
+</code></pre>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Built with D3.js · Dataset: Fisher Iris (UCI ML Repository) · Hosted on GitHub Pages
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+<script src="js/iris-data.js"></script>
+<script src="js/classification.js"></script>
+<script>document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());</script>
+</body>
+</html>

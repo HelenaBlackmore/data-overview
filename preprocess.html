@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Cleaning & Feature Engineering — ML Evaluation Guide</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="index.html">ML Evaluation Guide</a>
+    <ul class="nav-links">
+      <li><a href="explore.html">Explore Data</a></li>
+      <li><a href="preprocess.html" class="active">Data Prep</a></li>
+      <li><a href="regression.html">Regression</a></li>
+      <li><a href="classification.html">Classification</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- Shared tooltip for feature-engineering scatter -->
+<div id="iris-tooltip">
+  <div class="tt-species" id="tt-species"></div>
+  <div id="tt-sl"></div><div id="tt-sw"></div><div id="tt-pl"></div><div id="tt-pw"></div>
+</div>
+
+<main>
+  <div class="page-header">
+    <p class="breadcrumb"><a href="index.html">Home</a> / Data Prep</p>
+    <h1>Data Cleaning &amp; Feature Engineering</h1>
+    <p>Raw data is never model-ready. These steps happen <em>before</em> any model is trained.</p>
+  </div>
+
+  <!-- ── Pipeline overview ── -->
+  <section class="section">
+    <div class="card" style="background: var(--accent-bg); border-color: #C7D2FE;">
+      <div style="display:flex; align-items:center; gap:0; flex-wrap:wrap; font-size:.85rem; font-weight:600; color:var(--accent-dark);">
+        <div style="padding:.5rem 1rem; background:white; border-radius:8px; border:1px solid #C7D2FE;">Raw Data</div>
+        <div style="padding:0 .5rem; color:#A5B4FC;">→</div>
+        <div style="padding:.5rem 1rem; background:#4F46E5; color:white; border-radius:8px;">1. Handle Missing Values</div>
+        <div style="padding:0 .5rem; color:#A5B4FC;">→</div>
+        <div style="padding:.5rem 1rem; background:#4F46E5; color:white; border-radius:8px;">2. Remove Outliers</div>
+        <div style="padding:0 .5rem; color:#A5B4FC;">→</div>
+        <div style="padding:.5rem 1rem; background:#4F46E5; color:white; border-radius:8px;">3. Scale Features</div>
+        <div style="padding:0 .5rem; color:#A5B4FC;">→</div>
+        <div style="padding:.5rem 1rem; background:#4F46E5; color:white; border-radius:8px;">4. Engineer Features</div>
+        <div style="padding:0 .5rem; color:#A5B4FC;">→</div>
+        <div style="padding:.5rem 1rem; background:white; border-radius:8px; border:1px solid #C7D2FE;">Train Model</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SECTION 1: Missing Values ── -->
+  <section class="section">
+    <div class="section-title">1. Handling Missing Values</div>
+    <p class="section-desc">
+      Most real-world datasets have gaps. The table below shows a sample of Iris data
+      with <strong>simulated missing values</strong> (shown in red). Choose a strategy to fill or remove them.
+    </p>
+
+    <div class="card">
+      <div class="viz-grid">
+        <div style="overflow-x:auto;">
+          <div id="missing-table-wrap"></div>
+          <div id="missing-stats" style="margin-top:.75rem; font-size:.82rem; color:var(--muted); line-height:1.8;"></div>
+        </div>
+        <div>
+          <label style="font-size:.82rem; font-weight:600; display:block; margin-bottom:.4rem;">Imputation strategy</label>
+          <select id="impute-strategy" style="width:100%; padding:.45rem .7rem; border:1px solid var(--border); border-radius:7px; font-size:.85rem; font-family:inherit; color:var(--text); background:white; cursor:pointer; margin-bottom:1rem;">
+            <option value="none">Show raw data (with NaN)</option>
+            <option value="mean">Fill with column Mean</option>
+            <option value="median">Fill with column Median</option>
+            <option value="mode">Fill with column Mode</option>
+            <option value="drop">Drop rows with any NaN</option>
+          </select>
+
+          <div class="explainer" id="impute-explainer">
+            Missing values shown in <span style="color:#991B1B; font-weight:700;">red</span>. Select a strategy above to see how they're handled.
+          </div>
+
+          <div class="metric-info-grid" style="margin-top:1rem; grid-template-columns:1fr;">
+            <div class="metric-info-card" style="border-color:var(--accent);">
+              <h4 style="color:var(--accent)">Which strategy to use?</h4>
+              <code>—</code>
+              <p><strong>Mean:</strong> fast, but pulled by outliers.<br>
+              <strong>Median:</strong> robust to skewed distributions.<br>
+              <strong>Mode:</strong> useful for near-integer data.<br>
+              <strong>Drop:</strong> safest, but you lose data — only viable when few rows are missing.</p>
+            </div>
+          </div>
+
+          <details class="code-block" style="margin-top:1rem;">
+            <summary><span class="arrow">▶</span> Python · pandas + sklearn</summary>
+            <pre><code class="language-python">import pandas as pd
+import numpy as np
+from sklearn.impute import SimpleImputer
+
+# Load data (with real missing values in practice)
+df = pd.read_csv('data.csv')
+
+# Inspect
+print(df.isnull().sum())
+print(f"Missing %: {df.isnull().mean().mul(100).round(1)}")
+
+# Strategy 1: Drop rows with any missing value
+df_dropped = df.dropna()
+
+# Strategy 2: Mean imputation (sensitive to outliers)
+df_mean = df.fillna(df.mean(numeric_only=True))
+
+# Strategy 3: Median imputation (robust to outliers)
+imputer = SimpleImputer(strategy='median')
+df_imputed = pd.DataFrame(imputer.fit_transform(df),
+                           columns=df.columns)
+
+# Strategy 4: Mode imputation
+df_mode = df.fillna(df.mode().iloc[0])
+
+# IMPORTANT: compute fill values on train set only,
+# then apply the same values to test set!
+from sklearn.model_selection import train_test_split
+X_train, X_test = train_test_split(df, random_state=42)
+imp = SimpleImputer(strategy='median').fit(X_train)
+X_train_clean = imp.transform(X_train)
+X_test_clean  = imp.transform(X_test)   # no refit!
+</code></pre>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SECTION 2: Outlier Detection ── -->
+  <section class="section">
+    <div class="section-title">2. Outlier Detection</div>
+    <p class="section-desc">
+      Outliers can distort model training and inflate error metrics. Two common detection methods are shown here — adjust the threshold and choose a feature to explore.
+    </p>
+
+    <div class="card">
+      <div class="viz-grid">
+        <div>
+          <div style="display:flex; gap:.75rem; align-items:center; flex-wrap:wrap; margin-bottom:.75rem;">
+            <div>
+              <label style="font-size:.78rem; font-weight:600; color:var(--muted); display:block; margin-bottom:.25rem;">Feature</label>
+              <select id="outlier-feature" style="padding:.35rem .6rem; border:1px solid var(--border); border-radius:6px; font-size:.82rem; font-family:inherit;">
+                <option value="sepal_width" selected>Sepal Width</option>
+                <option value="sepal_length">Sepal Length</option>
+                <option value="petal_length">Petal Length</option>
+                <option value="petal_width">Petal Width</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:.78rem; font-weight:600; color:var(--muted); display:block; margin-bottom:.25rem;">Method</label>
+              <div class="toggle-group">
+                <button class="toggle-btn active" id="outlier-zscore-btn">Z-score</button>
+                <button class="toggle-btn" id="outlier-iqr-btn">IQR</button>
+              </div>
+            </div>
+          </div>
+          <div id="outlier-hist" class="chart-container"></div>
+          <div class="slider-wrap">
+            <label id="outlier-slider-label">Z-score threshold <span id="outlier-thresh-val">2.5</span></label>
+            <input type="range" id="outlier-slider" min="1.0" max="4.0" step="0.1" value="2.5">
+          </div>
+        </div>
+        <div>
+          <div class="metric-badges">
+            <div class="badge" style="border-color:#EF4444; color:#EF4444; background:#FEF2F2;">
+              <span class="lbl">Outliers</span>
+              <span class="val" id="outlier-count">—</span>
+            </div>
+            <div class="badge r2">
+              <span class="lbl">Clean rows</span>
+              <span class="val" id="outlier-clean">—</span>
+            </div>
+          </div>
+
+          <div class="threshold-info" style="margin-top:1rem;">
+            <div class="ti-row"><span class="ti-label">Feature mean</span><span class="ti-val" id="outlier-mean">—</span></div>
+            <div class="ti-row"><span class="ti-label">Feature std</span><span class="ti-val" id="outlier-std">—</span></div>
+            <div class="ti-row"><span class="ti-label" id="outlier-bounds-label">Bounds (±σ)</span><span class="ti-val" id="outlier-bounds">—</span></div>
+          </div>
+
+          <div class="explainer" style="margin-top:.75rem;">
+            <strong>Z-score:</strong> flag values more than <em>k</em> standard deviations from the mean. Works best for roughly Normal distributions.<br><br>
+            <strong>IQR:</strong> flag values outside Q1 − k×IQR to Q3 + k×IQR. More robust — doesn't assume normality.
+          </div>
+
+          <details class="code-block" style="margin-top:1rem;">
+            <summary><span class="arrow">▶</span> Python · scipy + pandas</summary>
+            <pre><code class="language-python">import numpy as np
+import pandas as pd
+from sklearn.datasets import load_iris
+
+iris = load_iris()
+df = pd.DataFrame(iris.data,
+    columns=['sepal_length','sepal_width',
+             'petal_length','petal_width'])
+
+# ── Method 1: Z-score ─────────────────────────────────
+z = (df - df.mean()) / df.std()
+threshold = 2.5
+outliers_z = (z.abs() > threshold).any(axis=1)
+print(f"Z-score outliers: {outliers_z.sum()} rows")
+df_clean_z = df[~outliers_z]
+
+# ── Method 2: IQR ─────────────────────────────────────
+Q1  = df.quantile(0.25)
+Q3  = df.quantile(0.75)
+IQR = Q3 - Q1
+k   = 1.5
+lower = Q1 - k * IQR
+upper = Q3 + k * IQR
+outliers_iqr = ((df &lt; lower) | (df &gt; upper)).any(axis=1)
+print(f"IQR outliers: {outliers_iqr.sum()} rows")
+df_clean_iqr = df[~outliers_iqr]
+</code></pre>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SECTION 3: Feature Scaling ── -->
+  <section class="section">
+    <div class="section-title">3. Feature Scaling</div>
+    <p class="section-desc">
+      When features have very different scales, some dominate distance-based models (e.g. KNN, SVM)
+      and gradient-based optimisers. Scaling puts them on equal footing.
+      Toggle the buttons to see how each method transforms the Iris feature ranges.
+    </p>
+
+    <div class="card">
+      <div class="viz-grid">
+        <div>
+          <div class="toggle-group" style="margin-bottom:1rem;">
+            <button class="toggle-btn active" id="scale-raw-btn">Raw</button>
+            <button class="toggle-btn" id="scale-std-btn">Standard (z-score)</button>
+            <button class="toggle-btn" id="scale-mm-btn">Min-Max [0,1]</button>
+          </div>
+          <div id="scaling-chart" class="chart-container"></div>
+          <p class="hint" id="scaling-hint">Each bar shows the [min → max] range of a feature. Notice how unequal the raw scales are.</p>
+        </div>
+        <div>
+          <div id="scaling-stats-table"></div>
+
+          <div class="explainer" style="margin-top:1rem;">
+            <strong>Standard scaling</strong> (Z-score): subtract the mean, divide by std. Result: mean = 0, std = 1. Good general-purpose choice.<br><br>
+            <strong>Min-Max scaling</strong>: compress to [0, 1]. Preserves relative distances but sensitive to outliers (a single extreme value squashes everything else).
+          </div>
+
+          <div class="warn-box" style="margin-top:.75rem;">
+            <strong>Critical rule:</strong> always fit the scaler on <em>training data only</em>, then apply (without refitting) to the test set. Fitting on test data leaks information.
+          </div>
+
+          <details class="code-block" style="margin-top:1rem;">
+            <summary><span class="arrow">▶</span> Python · sklearn</summary>
+            <pre><code class="language-python">import pandas as pd
+from sklearn.datasets import load_iris
+from sklearn.preprocessing import StandardScaler, MinMaxScaler
+from sklearn.model_selection import train_test_split
+
+iris = load_iris()
+df = pd.DataFrame(iris.data,
+    columns=['sepal_length','sepal_width',
+             'petal_length','petal_width'])
+
+# ── Standard Scaler (mean=0, std=1) ───────────────────
+ss = StandardScaler()
+df_std = pd.DataFrame(ss.fit_transform(df), columns=df.columns)
+print(df_std.describe().round(2).loc[['mean','std','min','max']])
+
+# ── Min-Max Scaler (range [0, 1]) ─────────────────────
+mm = MinMaxScaler()
+df_mm = pd.DataFrame(mm.fit_transform(df), columns=df.columns)
+print(df_mm.describe().round(2).loc[['mean','std','min','max']])
+
+# ── CORRECT pipeline: fit on train, apply to test ─────
+X_train, X_test = train_test_split(df, test_size=0.2,
+                                   random_state=42)
+scaler = StandardScaler().fit(X_train)      # fit on TRAIN only
+X_train_sc = scaler.transform(X_train)
+X_test_sc  = scaler.transform(X_test)       # no refit!
+</code></pre>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SECTION 4: Feature Engineering ── -->
+  <section class="section">
+    <div class="iris-section-badge">🌸 Applied to Iris</div>
+    <div class="section-title">4. Feature Engineering</div>
+    <p class="section-desc">
+      Feature engineering creates new columns from existing ones to help the model find patterns
+      it couldn't see before. Explore how four engineered features compare to the originals
+      for separating the three Iris species.
+    </p>
+
+    <div class="card">
+      <div class="feature-selectors" style="margin-bottom:.75rem;">
+        <label for="fe-x">X axis:</label>
+        <select id="fe-x">
+          <optgroup label="Original features">
+            <option value="sepal_length">Sepal Length</option>
+            <option value="sepal_width">Sepal Width</option>
+            <option value="petal_length">Petal Length</option>
+            <option value="petal_width">Petal Width</option>
+          </optgroup>
+          <optgroup label="Engineered features">
+            <option value="petal_area">Petal Area (L × W)</option>
+            <option value="sepal_area" selected>Sepal Area (L × W)</option>
+            <option value="petal_ratio">Petal Ratio (L / W)</option>
+            <option value="sepal_petal_diff">Sepal − Petal Length</option>
+          </optgroup>
+        </select>
+        <label for="fe-y">Y axis:</label>
+        <select id="fe-y">
+          <optgroup label="Original features">
+            <option value="sepal_length">Sepal Length</option>
+            <option value="sepal_width">Sepal Width</option>
+            <option value="petal_length">Petal Length</option>
+            <option value="petal_width">Petal Width</option>
+          </optgroup>
+          <optgroup label="Engineered features">
+            <option value="petal_area" selected>Petal Area (L × W)</option>
+            <option value="sepal_area">Sepal Area (L × W)</option>
+            <option value="petal_ratio">Petal Ratio (L / W)</option>
+            <option value="sepal_petal_diff">Sepal − Petal Length</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr auto; gap:1rem; align-items:start;">
+        <div id="fe-scatter" class="chart-container"></div>
+        <div class="scatter-legend" style="margin-top:2rem;">
+          <div class="legend-item"><div class="legend-dot" style="background:#3B82F6;"></div>Setosa</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#F97316;"></div>Versicolor</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#10B981;"></div>Virginica</div>
+          <div style="margin-top:.5rem; font-size:.75rem; color:var(--muted); font-style:italic;">Hover for details</div>
+        </div>
+      </div>
+      <p class="hint" id="fe-hint">💡 Try <strong>Petal Area</strong> vs <strong>Sepal Area</strong> — the species cluster even more cleanly than with raw features.</p>
+    </div>
+
+    <div class="metric-info-grid" style="margin-top:1.25rem;">
+      <div class="metric-info-card" style="border-color:#F97316;">
+        <h4 style="color:#C2410C;">Petal Area = L × W</h4>
+        <code>petal_length * petal_width</code>
+        <p>Combines two correlated features into one stronger signal. Setosa (~0.2–0.8 cm²) separates cleanly from versicolor (~4–8) and virginica (~8–15).</p>
+      </div>
+      <div class="metric-info-card" style="border-color:#10B981;">
+        <h4 style="color:#065F46;">Petal Ratio = L / W</h4>
+        <code>petal_length / petal_width</code>
+        <p>Captures the shape of the petal rather than its size. Setosa has very narrow petals (high ratio); virginica is broader (lower ratio).</p>
+      </div>
+      <div class="metric-info-card" style="border-color:#8B5CF6;">
+        <h4 style="color:#6D28D9;">Sepal − Petal Length</h4>
+        <code>sepal_length - petal_length</code>
+        <p>The "gap" between sepal and petal size. Setosa has a large gap (~3–5 cm); virginica's petals are nearly as long as its sepals (gap ~0–2 cm).</p>
+      </div>
+      <div class="metric-info-card" style="border-color:#3B82F6;">
+        <h4 style="color:#1D4ED8;">When to engineer features</h4>
+        <code>—</code>
+        <p>When domain knowledge suggests a relationship (area, ratio, difference). Also useful when features are on vastly different scales or when interactions between features matter.</p>
+      </div>
+    </div>
+
+    <details class="code-block" style="margin-top:1.25rem;">
+      <summary><span class="arrow">▶</span> Python · pandas + scikit-learn</summary>
+      <pre><code class="language-python">import pandas as pd
+from sklearn.datasets import load_iris
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_score
+
+iris = load_iris()
+df = pd.DataFrame(iris.data,
+    columns=['sepal_length','sepal_width',
+             'petal_length','petal_width'])
+
+# ── Create engineered features ────────────────────────
+df['petal_area']       = df['petal_length'] * df['petal_width']
+df['sepal_area']       = df['sepal_length'] * df['sepal_width']
+df['petal_ratio']      = df['petal_length'] / df['petal_width']
+df['sepal_petal_diff'] = df['sepal_length'] - df['petal_length']
+
+y = iris.target
+original   = ['sepal_length','sepal_width','petal_length','petal_width']
+engineered = original + ['petal_area','sepal_area',
+                          'petal_ratio','sepal_petal_diff']
+
+# Compare: do engineered features improve accuracy?
+for label, feats in [('Original (4)',    original),
+                      ('+ Engineered (8)', engineered)]:
+    scores = cross_val_score(
+        LogisticRegression(max_iter=500),
+        df[feats], y, cv=5, scoring='accuracy')
+    print(f"{label}: {scores.mean():.4f} ± {scores.std():.4f}")
+</code></pre>
+    </details>
+  </section>
+</main>
+
+<footer>
+  Built with D3.js · Dataset: Fisher Iris (UCI ML Repository) · Hosted on GitHub Pages
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+<script src="js/iris-data.js"></script>
+<script src="js/preprocess.js"></script>
+<script>document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());</script>
+</body>
+</html>

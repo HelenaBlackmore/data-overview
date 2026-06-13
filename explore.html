@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore the Iris Dataset — ML Evaluation Guide</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="index.html">ML Evaluation Guide</a>
+    <ul class="nav-links">
+      <li><a href="explore.html" class="active">Explore Data</a></li>
+      <li><a href="preprocess.html">Data Prep</a></li>
+      <li><a href="regression.html">Regression</a></li>
+      <li><a href="classification.html">Classification</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- Tooltip (shared across all charts) -->
+<div id="iris-tooltip">
+  <div class="tt-species" id="tt-species"></div>
+  <div id="tt-sl"></div>
+  <div id="tt-sw"></div>
+  <div id="tt-pl"></div>
+  <div id="tt-pw"></div>
+</div>
+
+<main>
+  <div class="page-header">
+    <p class="breadcrumb"><a href="index.html">Home</a> / Explore Data</p>
+    <h1>The Iris Dataset</h1>
+    <p>150 flowers. 4 measurements each. 3 species. A classic starting point in machine learning.</p>
+  </div>
+
+  <!-- Dataset overview -->
+  <section class="section">
+    <div class="card" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap:1.5rem; align-items:start;">
+      <div>
+        <h2 style="font-size:1.1rem; font-weight:700; margin-bottom:.6rem;">What is this dataset?</h2>
+        <p style="color:var(--muted); font-size:.9rem; line-height:1.7;">
+          In 1936 statistician Ronald Fisher published measurements of 150 iris flowers across three species.
+          It remains one of the most widely used datasets for learning and teaching machine learning because
+          it's small enough to understand completely, yet rich enough to demonstrate real challenges.
+        </p>
+      </div>
+      <div>
+        <h2 style="font-size:1.1rem; font-weight:700; margin-bottom:.75rem;">Dataset at a glance</h2>
+        <div style="display:flex; flex-direction:column; gap:.45rem; font-size:.88rem;">
+          <div><strong>150</strong> <span style="color:var(--muted)">total samples</span></div>
+          <div><strong>50</strong> <span style="color:var(--muted)">samples per species</span></div>
+          <div><strong>4</strong> <span style="color:var(--muted)">numeric features (cm)</span></div>
+          <div><strong>3</strong> <span style="color:var(--muted)">species (classes)</span></div>
+        </div>
+        <div style="display:flex; gap:.5rem; margin-top:.85rem; flex-wrap:wrap;">
+          <span style="background:#DBEAFE; color:#1D4ED8; padding:.2rem .65rem; border-radius:20px; font-size:.75rem; font-weight:700;">Setosa</span>
+          <span style="background:#FEF3C7; color:#92400E; padding:.2rem .65rem; border-radius:20px; font-size:.75rem; font-weight:700;">Versicolor</span>
+          <span style="background:#D1FAE5; color:#065F46; padding:.2rem .65rem; border-radius:20px; font-size:.75rem; font-weight:700;">Virginica</span>
+        </div>
+      </div>
+      <div>
+        <h2 style="font-size:1.1rem; font-weight:700; margin-bottom:.75rem;">The 4 features</h2>
+        <div style="display:flex; flex-direction:column; gap:.4rem; font-size:.88rem; color:var(--muted);">
+          <div>📏 <strong style="color:var(--text)">Sepal Length</strong> — outer petal-like leaves</div>
+          <div>📏 <strong style="color:var(--text)">Sepal Width</strong> — width of the sepal</div>
+          <div>🌸 <strong style="color:var(--text)">Petal Length</strong> — inner petals</div>
+          <div>🌸 <strong style="color:var(--text)">Petal Width</strong> — width of the petal</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive scatter plot -->
+  <section class="section">
+    <div class="section-title">Interactive Scatter Plot</div>
+    <p class="section-desc">
+      Choose any two features for the axes. Notice how the species separate — or overlap — depending on which features you pick.
+    </p>
+
+    <div class="card">
+      <div class="feature-selectors">
+        <label for="x-select">X axis:</label>
+        <select id="x-select">
+          <option value="petal_width" selected>Petal Width</option>
+          <option value="petal_length">Petal Length</option>
+          <option value="sepal_length">Sepal Length</option>
+          <option value="sepal_width">Sepal Width</option>
+        </select>
+        <label for="y-select">Y axis:</label>
+        <select id="y-select">
+          <option value="petal_length" selected>Petal Length</option>
+          <option value="petal_width">Petal Width</option>
+          <option value="sepal_length">Sepal Length</option>
+          <option value="sepal_width">Sepal Width</option>
+        </select>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr auto; gap:1rem; align-items:start;">
+        <div id="iris-scatter" class="chart-container"></div>
+        <div class="scatter-legend" style="margin-top:2.5rem;">
+          <div class="legend-item"><div class="legend-dot" style="background:#3B82F6;"></div>Setosa</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#F97316;"></div>Versicolor</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#10B981;"></div>Virginica</div>
+          <div style="margin-top:.5rem; font-size:.75rem; color:var(--muted); font-style:italic;">Hover for details</div>
+        </div>
+      </div>
+      <p class="hint">💡 Try Sepal Length vs Sepal Width — setosa separates, but versicolor and virginica overlap. Now try Petal Length vs Petal Width — much cleaner separation!</p>
+    </div>
+  </section>
+
+  <!-- Feature distributions -->
+  <section class="section">
+    <div class="section-title">Feature Distributions by Species</div>
+    <p class="section-desc">
+      Each chart shows how one feature is distributed across all three species.
+      Overlapping bars reveal where species are hard to tell apart from that feature alone.
+    </p>
+
+    <div class="card">
+      <div class="hist-grid" id="hist-grid">
+        <div>
+          <div style="font-size:.82rem; font-weight:600; margin-bottom:.4rem; color:var(--text);">Sepal Length (cm)</div>
+          <div id="hist-sepal_length"></div>
+        </div>
+        <div>
+          <div style="font-size:.82rem; font-weight:600; margin-bottom:.4rem; color:var(--text);">Sepal Width (cm)</div>
+          <div id="hist-sepal_width"></div>
+        </div>
+        <div>
+          <div style="font-size:.82rem; font-weight:600; margin-bottom:.4rem; color:var(--text);">Petal Length (cm)</div>
+          <div id="hist-petal_length"></div>
+        </div>
+        <div>
+          <div style="font-size:.82rem; font-weight:600; margin-bottom:.4rem; color:var(--text);">Petal Width (cm)</div>
+          <div id="hist-petal_width"></div>
+        </div>
+      </div>
+      <!-- Shared legend -->
+      <div style="display:flex; gap:1.25rem; margin-top:1rem; flex-wrap:wrap;">
+        <div class="legend-item"><div class="legend-dot" style="background:#3B82F6;"></div><span style="font-size:.82rem;">Setosa</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#F97316;"></div><span style="font-size:.82rem;">Versicolor</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#10B981;"></div><span style="font-size:.82rem;">Virginica</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Summary statistics -->
+  <section class="section">
+    <div class="section-title">Summary Statistics</div>
+    <p class="section-desc">Mean ± standard deviation for each feature, broken down by species.</p>
+    <div class="card" style="overflow-x:auto;">
+      <div id="stats-table"></div>
+    </div>
+  </section>
+
+  <!-- Python code -->
+  <section class="section">
+    <div class="section-title">Python Code</div>
+    <p class="section-desc">How to load and explore this dataset yourself with pandas and seaborn.</p>
+    <div class="card">
+      <details class="code-block">
+        <summary><span class="arrow">▶</span> Load &amp; explore the Iris dataset in Python</summary>
+        <pre><code class="language-python">import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.datasets import load_iris
+
+# Load the Iris dataset from scikit-learn
+iris = load_iris()
+df = pd.DataFrame(iris.data, columns=['sepal_length', 'sepal_width',
+                                       'petal_length', 'petal_width'])
+df['species'] = pd.Categorical.from_codes(iris.target, iris.target_names)
+
+print(f"Shape: {df.shape}")   # (150, 5)
+print(df.head())
+
+# ── Summary statistics per species ──────────────────────────────
+print(df.groupby('species').agg(['mean', 'std']).round(2))
+
+# ── Pairplot — best quick overview ──────────────────────────────
+sns.pairplot(df, hue='species', diag_kind='hist',
+             palette={'setosa': '#3B82F6',
+                      'versicolor': '#F97316',
+                      'virginica': '#10B981'})
+plt.suptitle('Iris Dataset — All Feature Pairs', y=1.02)
+plt.tight_layout()
+plt.show()
+
+# ── Single scatter: petal_width vs petal_length ──────────────────
+fig, ax = plt.subplots(figsize=(7, 5))
+for species, grp in df.groupby('species'):
+    ax.scatter(grp['petal_width'], grp['petal_length'],
+               label=species, alpha=0.8, s=60)
+ax.set_xlabel('Petal Width (cm)')
+ax.set_ylabel('Petal Length (cm)')
+ax.set_title('Petal Width vs Petal Length')
+ax.legend()
+plt.tight_layout()
+plt.show()
+</code></pre>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Built with D3.js · Hosted on GitHub Pages
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+<script src="js/iris-data.js"></script>
+<script src="js/explore.js"></script>
+<script>document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());</script>
+</body>
+</html>

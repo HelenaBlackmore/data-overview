@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Regression Metrics — ML Evaluation Guide</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="index.html">ML Evaluation Guide</a>
+    <ul class="nav-links">
+      <li><a href="explore.html">Explore Data</a></li>
+      <li><a href="preprocess.html">Data Prep</a></li>
+      <li><a href="regression.html" class="active">Regression</a></li>
+      <li><a href="classification.html">Classification</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- Tooltip (for iris scatter) -->
+<div id="iris-tooltip">
+  <div class="tt-species" id="tt-species"></div>
+  <div id="tt-sl"></div><div id="tt-sw"></div><div id="tt-pl"></div><div id="tt-pw"></div>
+</div>
+
+<main>
+  <div class="page-header">
+    <p class="breadcrumb"><a href="index.html">Home</a> / Regression Metrics</p>
+    <h1>Regression Metrics</h1>
+    <p>Regression models predict a number. These metrics measure how far off those predictions are.</p>
+  </div>
+
+  <!-- ── SECTION 1: MAE / MSE / RMSE ── -->
+  <section class="section">
+    <div class="section-title">MAE, MSE &amp; RMSE — Interactive Demo</div>
+    <p class="section-desc">
+      Three ways to measure prediction error.
+      <strong>Drag the blue dots</strong> to change the actual values and see how each metric responds differently.
+    </p>
+
+    <div class="card">
+      <div class="viz-grid">
+        <div>
+          <div id="scatter-plot" class="chart-container"></div>
+          <p class="hint">💡 Drag the blue dots up or down. Try dragging one <em>far</em> from the orange line to see how MSE reacts.</p>
+        </div>
+        <div>
+          <div class="metric-badges">
+            <div class="badge mae">  <span class="lbl">MAE</span>  <span class="val" id="mae-val">—</span>  </div>
+            <div class="badge mse">  <span class="lbl">MSE</span>  <span class="val" id="mse-val">—</span>  </div>
+            <div class="badge rmse"> <span class="lbl">RMSE</span> <span class="val" id="rmse-val">—</span> </div>
+          </div>
+          <div style="margin-top:1.25rem;">
+            <button class="btn btn-outline" id="outlier-btn">+ Add Outlier</button>
+          </div>
+          <div class="explainer" id="outlier-explainer" style="display:none;">
+            <strong>Notice:</strong> one far-away point barely moves MAE, but MSE and RMSE jump sharply — because MSE squares each error.
+          </div>
+          <div class="formula" style="margin-top:1.25rem;">
+            <span class="c-mae">MAE</span>  = mean( |actual − pred| )<br>
+            <span class="c-mse">MSE</span>  = mean( (actual − pred)² )<br>
+            <span class="c-rmse">RMSE</span> = √MSE
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="metric-info-grid" style="margin-top:1.25rem;">
+      <div class="metric-info-card mae">
+        <h4 style="color:var(--c-mae)">MAE — Mean Absolute Error</h4>
+        <code>mean(|y − ŷ|)</code>
+        <p>Average size of errors, ignoring direction. An MAE of 5 means you're off by 5 units on average. Treats all errors equally — robust to outliers.</p>
+      </div>
+      <div class="metric-info-card mse">
+        <h4 style="color:var(--c-mse)">MSE — Mean Squared Error</h4>
+        <code>mean((y − ŷ)²)</code>
+        <p>Squares each error before averaging — punishing large mistakes much more than small ones. Hard to interpret (units are squared).</p>
+      </div>
+      <div class="metric-info-card rmse">
+        <h4 style="color:var(--c-rmse)">RMSE — Root Mean Squared Error</h4>
+        <code>√ mean((y − ŷ)²)</code>
+        <p>Square root of MSE — back in the original units, but still sensitive to outliers. The most commonly reported error metric.</p>
+      </div>
+    </div>
+    <div class="warn-box">
+      <strong>When to use which?</strong> Use MAE if you want a robust, easy-to-explain average error. Use RMSE when large errors are especially costly and you want to penalise them more.
+    </div>
+  </section>
+
+  <!-- ── SECTION 2: R² ── -->
+  <section class="section">
+    <div class="section-title">R² — Coefficient of Determination</div>
+    <p class="section-desc">How much of the variation in the data does the model explain? Toggle the buttons to see what R² is actually comparing.</p>
+
+    <div class="card">
+      <div class="viz-grid">
+        <div>
+          <div class="toggle-group">
+            <button class="toggle-btn active" id="r2-btn-none">Just the data</button>
+            <button class="toggle-btn" id="r2-btn-mean">Baseline (mean)</button>
+            <button class="toggle-btn" id="r2-btn-model">Our model</button>
+          </div>
+          <div id="r2-plot" class="chart-container"></div>
+          <p class="hint" id="r2-hint">Click a button above to see the variance components.</p>
+        </div>
+        <div>
+          <div class="metric-badges">
+            <div class="badge r2"><span class="lbl">R²</span><span class="val" id="r2-val">—</span></div>
+          </div>
+          <div id="r2-ss-display" style="margin-top:1rem; display:none;">
+            <div style="font-size:.82rem; color:var(--muted); margin-bottom:.4rem;">Variance breakdown</div>
+            <div style="display:flex; gap:.75rem; flex-wrap:wrap; font-size:.85rem;">
+              <div><span style="color:#EF4444; font-weight:700;">SS_tot</span> = <span id="ss-tot-val" style="font-variant-numeric:tabular-nums;">—</span></div>
+              <div><span style="color:#F97316; font-weight:700;">SS_res</span> = <span id="ss-res-val" style="font-variant-numeric:tabular-nums;">—</span></div>
+            </div>
+          </div>
+          <div class="formula" style="margin-top:1rem;">
+            <span class="c-r2">R²</span> = 1 − (SS_res / SS_tot)<br><br>
+            SS_res = Σ (actual − pred)²<br>
+            SS_tot = Σ (actual − mean)²
+          </div>
+          <div class="explainer" style="margin-top:.75rem;">
+            <strong>R² = 1</strong>: perfect predictions.<br>
+            <strong>R² = 0</strong>: no better than predicting the mean.<br>
+            <strong>R² &lt; 0</strong>: worse than predicting the mean.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SECTION 3: Iris Applied ── -->
+  <section class="section">
+    <div class="iris-section-badge">🌸 Applied to the Iris Dataset</div>
+    <div class="section-title">Predicting Petal Length from Petal Width</div>
+    <p class="section-desc">
+      Can a simple linear model predict a flower's petal length just from its width?
+      Here are the same metrics computed on all 150 real Iris flowers.
+      <a href="explore.html" style="color:var(--accent);">Explore the data →</a>
+    </p>
+
+    <div class="card">
+      <div class="viz-grid">
+        <div>
+          <div id="iris-reg-plot" class="chart-container"></div>
+          <p class="hint">Dots are coloured by species. The line is the fitted linear regression: petal_length ≈ slope × petal_width + intercept.</p>
+        </div>
+        <div>
+          <div class="metric-badges">
+            <div class="badge mae">  <span class="lbl">MAE</span>  <span class="val" id="iris-mae">—</span>  </div>
+            <div class="badge mse">  <span class="lbl">MSE</span>  <span class="val" id="iris-mse">—</span>  </div>
+            <div class="badge rmse"> <span class="lbl">RMSE</span> <span class="val" id="iris-rmse">—</span> </div>
+            <div class="badge r2">   <span class="lbl">R²</span>   <span class="val" id="iris-r2">—</span>   </div>
+          </div>
+
+          <div style="margin-top:1rem; font-size:.82rem; color:var(--muted); line-height:1.7;" id="iris-reg-info"></div>
+
+          <details class="code-block" style="margin-top:1rem;">
+            <summary><span class="arrow">▶</span> Python · scikit-learn</summary>
+            <pre><code class="language-python">import numpy as np
+import pandas as pd
+from sklearn.datasets import load_iris
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import (mean_absolute_error,
+                              mean_squared_error, r2_score)
+
+iris = load_iris()
+df = pd.DataFrame(iris.data,
+                  columns=['sepal_length', 'sepal_width',
+                           'petal_length', 'petal_width'])
+
+# Predict petal length from petal width
+X = df[['petal_width']].values
+y = df['petal_length'].values
+
+model = LinearRegression()
+model.fit(X, y)
+y_pred = model.predict(X)
+
+print(f"Slope:     {model.coef_[0]:.4f}")
+print(f"Intercept: {model.intercept_:.4f}")
+
+mae  = mean_absolute_error(y, y_pred)
+mse  = mean_squared_error(y, y_pred)
+rmse = np.sqrt(mse)
+r2   = r2_score(y, y_pred)
+
+print(f"\nMAE:  {mae:.4f}")
+print(f"MSE:  {mse:.4f}")
+print(f"RMSE: {rmse:.4f}")
+print(f"R²:   {r2:.4f}")
+</code></pre>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Built with D3.js · Dataset: Fisher Iris (UCI ML Repository) · Hosted on GitHub Pages
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+<script src="js/iris-data.js"></script>
+<script src="js/regression.js"></script>
+<script>document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());</script>
+</body>
+</html>

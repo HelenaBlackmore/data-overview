@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ML Model Evaluation — Interactive Guide</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="index.html">ML Evaluation Guide</a>
+    <ul class="nav-links">
+      <li><a href="explore.html">Explore Data</a></li>
+      <li><a href="preprocess.html">Data Prep</a></li>
+      <li><a href="regression.html">Regression</a></li>
+      <li><a href="classification.html">Classification</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+  <section class="hero">
+    <h1>How do you know if your<br><em>model is actually good?</em></h1>
+    <p class="sub">
+      Build real intuition for ML evaluation metrics — through interactive demos
+      and the classic Iris dataset. Learn by doing, not memorising.
+    </p>
+  </section>
+
+  <div class="nav-cards" style="max-width:960px;">
+    <a class="nav-card" href="explore.html">
+      <span class="icon">🌸</span>
+      <h2>Explore the Data</h2>
+      <p>Get familiar with the Iris dataset that underpins the demos. Scatter plots, distributions, and statistics.</p>
+      <div class="tag-row">
+        <span class="tag green">150 samples</span>
+        <span class="tag blue">4 features</span>
+        <span class="tag purple">3 species</span>
+      </div>
+    </a>
+
+    <a class="nav-card" href="preprocess.html">
+      <span class="icon">🧹</span>
+      <h2>Data Cleaning &amp; Feature Engineering</h2>
+      <p>Handle missing values, detect outliers, scale features, and create new features from the Iris data.</p>
+      <div class="tag-row">
+        <span class="tag blue">Imputation</span>
+        <span class="tag amber">Outliers</span>
+        <span class="tag green">Scaling</span>
+        <span class="tag purple">Engineering</span>
+      </div>
+    </a>
+
+    <a class="nav-card" href="regression.html">
+      <span class="icon">📈</span>
+      <h2>Regression Metrics</h2>
+      <p>Evaluate models that predict continuous numbers. Interactive toy demo + real Iris regression.</p>
+      <div class="tag-row">
+        <span class="tag blue">MAE</span>
+        <span class="tag purple">MSE</span>
+        <span class="tag pink">RMSE</span>
+        <span class="tag green">R²</span>
+      </div>
+    </a>
+
+    <a class="nav-card" href="classification.html">
+      <span class="icon">🎯</span>
+      <h2>Classification Metrics</h2>
+      <p>Evaluate models that sort things into categories. Confusion matrix, ROC curves — with real Iris data.</p>
+      <div class="tag-row">
+        <span class="tag blue">Accuracy</span>
+        <span class="tag amber">Precision</span>
+        <span class="tag green">Recall</span>
+        <span class="tag purple">F1</span>
+        <span class="tag teal">ROC / AUC</span>
+      </div>
+    </a>
+  </div>
+
+  <div style="max-width:680px; margin: 2.5rem auto 0;">
+    <div class="card">
+      <h2 style="font-size:1.05rem; font-weight:700; margin-bottom:.65rem;">How to use this guide</h2>
+      <ol style="padding-left:1.25rem; color:var(--muted); font-size:.9rem; line-height:1.8;">
+        <li><strong style="color:var(--text);">Start with Explore Data</strong> to understand the Iris dataset you'll see throughout.</li>
+        <li><strong style="color:var(--text);">Data Prep</strong> — see how cleaning and feature engineering affects the data before modelling.</li>
+        <li><strong style="color:var(--text);">Try Regression Metrics</strong> — drag data points and watch MAE, MSE, RMSE, and R² update live.</li>
+        <li><strong style="color:var(--text);">Try Classification Metrics</strong> — adjust the confusion matrix and move a threshold along the ROC curve.</li>
+        <li>Each page has a <strong style="color:var(--text);">Python code block</strong> showing how to compute the same metrics with scikit-learn.</li>
+      </ol>
+    </div>
+  </div>
+</main>
+
+<footer>
+  Built with D3.js · Dataset: Fisher Iris (UCI ML Repository) · Hosted on GitHub Pages
+</footer>
+
+</body>
+</html>
