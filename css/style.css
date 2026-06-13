@@ -692,6 +692,32 @@ details[open].code-block summary .arrow { transform: rotate(90deg); }
   line-height: 1.55;
 }
 
+/* ── Correlation heatmap ── */
+.corr-layout {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+@media (max-width: 720px) {
+  .corr-layout { grid-template-columns: 1fr; }
+}
+
+.corr-detail-panel {
+  min-width: 0; /* prevent grid blowout */
+}
+
+.corr-interp-badge {
+  display: inline-block;
+  padding: .22rem .7rem;
+  border-radius: 20px;
+  font-size: .78rem;
+  font-weight: 700;
+}
+.corr-interp-positive { background: #ECFDF5; color: #065F46; }
+.corr-interp-negative { background: #FEF2F2; color: #991B1B; }
+.corr-interp-neutral  { background: #F1F5F9; color: #475569; }
+
 /* ── Responsive ── */
 @media (max-width: 600px) {
   main { padding: 1.5rem 1rem 3rem; }

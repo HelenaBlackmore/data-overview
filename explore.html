@@ -112,6 +112,99 @@
     </div>
   </section>
 
+  <!-- ── Correlation Heatmap ── -->
+  <section class="section">
+    <div class="section-title">Feature Correlation</div>
+    <p class="section-desc">
+      Pearson's <em>r</em> measures how closely two features follow a straight line together:
+      <strong>+1</strong> = perfect positive trend, <strong>0</strong> = no linear relationship,
+      <strong>−1</strong> = perfect negative trend.
+      <strong>Click any cell</strong> to see the scatter plot and trend line for that pair.
+    </p>
+
+    <div class="card">
+      <div class="corr-layout">
+
+        <!-- Left: heatmap -->
+        <div id="corr-heatmap"></div>
+
+        <!-- Right: detail panel -->
+        <div class="corr-detail-panel">
+          <div id="corr-pair-title" style="font-size:.85rem; font-weight:700; color:var(--text); margin-bottom:.5rem;">Petal Length × Petal Width</div>
+          <div id="corr-r-display">
+            <div style="display:flex; align-items:baseline; gap:.5rem; margin-bottom:.2rem;">
+              <span id="corr-r-num" style="font-size:2.5rem; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:-.03em; line-height:1;">—</span>
+              <span style="font-size:.78rem; color:var(--muted); font-weight:600; align-self:flex-end; padding-bottom:.2rem;">Pearson r</span>
+            </div>
+            <div id="corr-interp-badge" class="corr-interp-badge corr-interp-neutral"></div>
+            <div id="corr-r2-text" style="font-size:.78rem; color:var(--muted); margin:.3rem 0 .7rem; line-height:1.55;"></div>
+            <div id="corr-scatter"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Colour key -->
+      <div style="display:flex; gap:.75rem; align-items:center; flex-wrap:wrap; font-size:.76rem; color:var(--muted); margin-top:.65rem; padding-top:.65rem; border-top:1px solid var(--border);">
+        <span style="font-weight:700; color:var(--text);">Scale:</span>
+        <span style="display:flex;align-items:center;gap:.3rem;"><span style="display:inline-block;width:13px;height:13px;background:#2166AC;border-radius:3px;"></span>−1 strong negative</span>
+        <span style="display:flex;align-items:center;gap:.3rem;"><span style="display:inline-block;width:13px;height:13px;background:#92C5DE;border-radius:3px;"></span>−0.5</span>
+        <span style="display:flex;align-items:center;gap:.3rem;"><span style="display:inline-block;width:13px;height:13px;background:#F7F7F7;border:1px solid #ddd;border-radius:3px;"></span>0 none</span>
+        <span style="display:flex;align-items:center;gap:.3rem;"><span style="display:inline-block;width:13px;height:13px;background:#F4A582;border-radius:3px;"></span>+0.5</span>
+        <span style="display:flex;align-items:center;gap:.3rem;"><span style="display:inline-block;width:13px;height:13px;background:#B2182B;border-radius:3px;"></span>+1 strong positive</span>
+      </div>
+
+      <details class="code-block" style="margin-top:1.25rem;">
+        <summary><span class="arrow">▶</span> Python · pandas + seaborn</summary>
+        <pre><code class="language-python">import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+import numpy as np
+from sklearn.datasets import load_iris
+
+iris = load_iris()
+df = pd.DataFrame(iris.data,
+    columns=['sepal_length','sepal_width',
+             'petal_length','petal_width'])
+
+# ── Pearson correlation matrix ─────────────────────────────────
+corr = df.corr()
+print(corr.round(3))
+
+# ── Heatmap ───────────────────────────────────────────────────
+fig, ax = plt.subplots(figsize=(6, 5))
+sns.heatmap(corr, annot=True, fmt='.2f',
+            cmap='RdBu_r', vmin=-1, vmax=1, center=0,
+            square=True, linewidths=.5, ax=ax)
+ax.set_title('Iris Feature Correlation')
+plt.tight_layout()
+plt.show()
+
+# ── Single pair: scatter + regression line ────────────────────
+df['species'] = pd.Categorical.from_codes(
+    iris.target, iris.target_names)
+
+fig, ax = plt.subplots(figsize=(6, 5))
+colors = {'setosa':'#3B82F6','versicolor':'#F97316','virginica':'#10B981'}
+for sp, grp in df.groupby('species'):
+    ax.scatter(grp['petal_length'], grp['petal_width'],
+               color=colors[sp], label=sp, alpha=0.8, s=50)
+
+# Trend line over all 150 points
+m, b = np.polyfit(df['petal_length'], df['petal_width'], 1)
+x = np.linspace(df['petal_length'].min(), df['petal_length'].max(), 100)
+r = df['petal_length'].corr(df['petal_width'])
+ax.plot(x, m*x + b, color='#374151', ls='--', lw=2,
+        label=f'Trend line (r = {r:.3f})')
+ax.set_xlabel('Petal Length (cm)')
+ax.set_ylabel('Petal Width (cm)')
+ax.legend()
+plt.tight_layout()
+plt.show()
+</code></pre>
+      </details>
+    </div>
+  </section>
+
   <!-- Feature distributions -->
   <section class="section">
     <div class="section-title">Feature Distributions by Species</div>
