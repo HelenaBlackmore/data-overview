@@ -718,6 +718,125 @@ details[open].code-block summary .arrow { transform: rotate(90deg); }
 .corr-interp-negative { background: #FEF2F2; color: #991B1B; }
 .corr-interp-neutral  { background: #F1F5F9; color: #475569; }
 
+/* ── Species filter bar ── */
+.species-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  flex-wrap: wrap;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: .6rem 1rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,.04);
+}
+.filter-label {
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-right: .15rem;
+  white-space: nowrap;
+}
+.filter-count {
+  margin-left: auto;
+  font-size: .76rem;
+  color: var(--muted);
+  font-style: italic;
+  white-space: nowrap;
+}
+.sp-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .28rem .8rem;
+  border: 2px solid #E2E8F0;
+  border-radius: 20px;
+  font-size: .82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity .15s, border-color .15s, color .15s;
+  background: var(--bg);
+  color: var(--muted);
+  font-family: inherit;
+}
+.sp-toggle[data-sp="setosa"].active    { border-color: #3B82F6; color: #1D4ED8; background: #EFF6FF; }
+.sp-toggle[data-sp="versicolor"].active { border-color: #F97316; color: #C2410C; background: #FFF7ED; }
+.sp-toggle[data-sp="virginica"].active  { border-color: #10B981; color: #065F46; background: #ECFDF5; }
+.sp-toggle:not(.active) { opacity: .38; }
+.sp-toggle:hover { opacity: 1; }
+.sp-swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ── Summary statistics cards ── */
+.stats-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+@media (max-width: 760px) {
+  .stats-cards { grid-template-columns: 1fr; }
+}
+.stats-sp-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.stats-sp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .6rem 1rem;
+  font-size: .9rem;
+  font-weight: 700;
+  color: white;
+}
+.stats-sp-count {
+  font-size: .73rem;
+  font-weight: 400;
+  opacity: .82;
+}
+.stats-sp-setosa     { background: #3B82F6; }
+.stats-sp-versicolor { background: #F97316; }
+.stats-sp-virginica  { background: #10B981; }
+
+.stats-inner-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .82rem;
+}
+.stats-inner-table thead th {
+  padding: .38rem .75rem;
+  font-size: .7rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  border-bottom: 2px solid var(--border);
+  text-align: right;
+  background: #FAFBFC;
+}
+.stats-inner-table thead th:first-child { text-align: left; }
+.stats-inner-table tbody td {
+  padding: .42rem .75rem;
+  text-align: right;
+  border-bottom: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+.stats-inner-table tbody td.feat-name {
+  text-align: left;
+  font-weight: 600;
+  color: var(--text);
+}
+.stats-inner-table tbody td.td-muted { color: var(--muted); }
+.stats-inner-table tbody tr:last-child td { border-bottom: none; }
+.stats-inner-table tbody tr:nth-child(even) td { background: #F8FAFC; }
+
 /* ── Responsive ── */
 @media (max-width: 600px) {
   main { padding: 1.5rem 1rem 3rem; }
