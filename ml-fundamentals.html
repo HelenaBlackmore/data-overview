@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ML Fundamentals — Data</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+  <style>
+    /* ── page-specific ── */
+    .pipeline-row {
+      display: flex; align-items: center; gap: 0; flex-wrap: wrap;
+      margin: 1.25rem 0 .75rem;
+    }
+    .pipe-step {
+      flex: 1; min-width: 80px;
+      background: var(--accent-bg); border: 2px solid var(--accent);
+      border-radius: 10px; padding: .6rem .8rem; text-align: center;
+    }
+    .pipe-step .ps-icon { font-size: 1.4rem; display: block; }
+    .pipe-step .ps-label { font-size: .72rem; font-weight: 700; color: var(--accent-dark); margin-top: .15rem; }
+    .pipe-arrow { color: var(--accent); font-size: 1rem; padding: 0 .3rem; flex-shrink: 0; }
+
+    .ml-type-row { display: flex; flex-direction: column; gap: .55rem; }
+    .ml-type-pill {
+      padding: .55rem .85rem; border-radius: 8px; font-size: .83rem; line-height: 1.5;
+    }
+
+    .bv-zone-cards {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: .75rem; margin-top: 1rem;
+    }
+    @media (max-width:640px) { .bv-zone-cards { grid-template-columns: 1fr; } }
+    .bv-zone-card {
+      border-radius: 10px; padding: .85rem; border: 2px solid; transition: transform .15s, box-shadow .15s;
+    }
+    .bv-zone-card h4 { font-size: .85rem; font-weight: 700; margin-bottom: .25rem; }
+    .bv-zone-card p  { font-size: .78rem; color: var(--muted); line-height: 1.5; }
+    .bv-zone-card.underfit { border-color: #EF4444; background: #FEF2F2; }
+    .bv-zone-card.underfit h4 { color: #DC2626; }
+    .bv-zone-card.overfit  { border-color: #F59E0B; background: #FFFBEB; }
+    .bv-zone-card.overfit  h4 { color: #D97706; }
+    .bv-zone-card.balanced { border-color: #10B981; background: #ECFDF5; }
+    .bv-zone-card.balanced h4 { color: #059669; }
+    .bv-zone-card.active { transform: translateY(-3px); box-shadow: 0 6px 18px rgba(0,0,0,.1); }
+
+    .bv-metric-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: .28rem 0; font-size: .85rem; color: var(--muted);
+    }
+
+    .split-stats-row { display: flex; gap: .75rem; margin-top: .9rem; }
+    .split-stat {
+      flex: 1; border-radius: 10px; padding: .65rem .9rem; text-align: center;
+    }
+    .split-stat .ss-label { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; opacity: .7; }
+    .split-stat .ss-val   { font-size: 1.55rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.2; margin-top: .1rem; }
+    .split-stat.train { background: #EFF6FF; color: #1D4ED8; }
+    .split-stat.test  { background: #FFF7ED; color: #C2410C; }
+
+    .cv-controls { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: .9rem; }
+    .cv-fold-stats { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .75rem; }
+    .cv-fold-badge {
+      padding: .22rem .6rem; border-radius: 5px; font-size: .76rem;
+      font-weight: 600; font-variant-numeric: tabular-nums;
+    }
+    .cv-info-row {
+      display: flex; justify-content: space-between; font-size: .84rem;
+      padding: .28rem 0; border-bottom: 1px solid var(--border);
+    }
+    .cv-info-row:last-child { border-bottom: none; }
+
+    .metrics-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+    }
+    @media (max-width: 640px) { .metrics-grid { grid-template-columns: 1fr; } }
+    .metrics-group { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .metrics-group-header {
+      display: flex; align-items: center; gap: .5rem;
+      padding: .65rem 1rem; font-size: .85rem; font-weight: 700; color: white;
+    }
+    .metrics-group-header.reg  { background: #7C3AED; }
+    .metrics-group-header.cls  { background: #2563EB; }
+    .metric-row {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      padding: .55rem 1rem; border-bottom: 1px solid var(--border); font-size: .82rem;
+    }
+    .metric-row:last-child { border-bottom: none; }
+    .metric-row strong { color: var(--text); }
+    .metric-row span   { color: var(--muted); font-size: .78rem; max-width: 55%; text-align: right; line-height: 1.4; }
+
+    .learn-legend { display: flex; gap: 1rem; margin-top: .5rem; }
+    .learn-legend-item { display: flex; align-items: center; gap: .4rem; font-size: .8rem; color: var(--muted); }
+    .ll-line { width: 20px; height: 3px; border-radius: 2px; }
+
+    .strategy-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: .85rem; margin-top: .85rem;
+    }
+    .strategy-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 11px; padding: 1rem;
+    }
+    .strategy-card .sc-icon { font-size: 1.5rem; margin-bottom: .35rem; display: block; }
+    .strategy-card h4 { font-size: .85rem; font-weight: 700; margin-bottom: .25rem; }
+    .strategy-card p  { font-size: .78rem; color: var(--muted); line-height: 1.5; }
+
+    /* Sticky section-nav dots */
+    .ml-section-nav {
+      position: fixed; right: 1.25rem; top: 50%; transform: translateY(-50%);
+      display: flex; flex-direction: column; gap: .55rem; z-index: 50;
+    }
+    .ml-section-nav a {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--border); display: block; transition: all .2s;
+    }
+    .ml-section-nav a:hover, .ml-section-nav a.active { background: var(--accent); transform: scale(1.25); }
+    @media (max-width: 900px) { .ml-section-nav { display: none; } }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="index.html">Data</a>
+    <ul class="nav-links">
+      <li><a href="ml-fundamentals.html" class="active">ML Fundamentals</a></li>
+      <li><a href="explore.html">Explore Data</a></li>
+      <li><a href="preprocess.html">Data Prep</a></li>
+      <li><a href="regression.html">Regression</a></li>
+      <li><a href="classification.html">Classification</a></li>
+    </ul>
+  </div>
+</nav>
+
+<nav class="ml-section-nav">
+  <a href="#intro"            title="What is ML?"></a>
+  <a href="#bias-variance"    title="Bias-Variance"></a>
+  <a href="#data-splitting"   title="Data Splitting"></a>
+  <a href="#cross-validation" title="Cross-Validation"></a>
+  <a href="#metrics-overview" title="Evaluation Metrics"></a>
+  <a href="#overfitting"      title="Overfitting Prevention"></a>
+</nav>
+
+<main>
+
+  <div class="page-header">
+    <p class="breadcrumb"><a href="index.html">Home</a> / ML Fundamentals</p>
+    <h1>ML Fundamentals</h1>
+    <p>Core concepts behind machine learning — explained with interactive demos on the Iris dataset.</p>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SECTION 1 — INTRODUCTION
+  ══════════════════════════════════════════════════════════ -->
+  <section class="section" id="intro">
+    <div class="section-title">What is Machine Learning?</div>
+    <p class="section-desc">ML algorithms find patterns in labelled data so they can make predictions on new, unseen examples — without being given explicit rules.</p>
+
+    <div class="card" style="margin-bottom:1rem;">
+      <div style="font-size:.82rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em;">The ML Pipeline</div>
+      <div class="pipeline-row">
+        <div class="pipe-step"><span class="ps-icon">📊</span><div class="ps-label">Raw Data</div></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step"><span class="ps-icon">🧹</span><div class="ps-label">Feature Engineering</div></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step"><span class="ps-icon">✂️</span><div class="ps-label">Train / Test Split</div></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step"><span class="ps-icon">🎯</span><div class="ps-label">Model Training</div></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step"><span class="ps-icon">📏</span><div class="ps-label">Evaluation</div></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step"><span class="ps-icon">🚀</span><div class="ps-label">Predictions</div></div>
+      </div>
+      <div class="explainer" style="margin-bottom:0">
+        <strong>Iris example:</strong> we have 150 flower measurements (data) with species labels.
+        We split them, train a classifier on the training set, and evaluate how accurately it identifies species on the held-out test set.
+      </div>
+    </div>
+
+    <div class="viz-grid">
+      <div class="card">
+        <div style="font-size:.8rem; font-weight:600; color:var(--muted); margin-bottom:.65rem;">IRIS DATASET — petal length vs petal width · hover a dot for details</div>
+        <div id="intro-scatter"></div>
+        <div class="hint" style="margin-top:.5rem;">Three natural clusters → three species. An ML model learns the decision boundaries that separate them.</div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:1rem;">
+        <div class="card">
+          <div style="font-size:.85rem; font-weight:700; margin-bottom:.65rem;">Types of Machine Learning</div>
+          <div class="ml-type-row">
+            <div class="ml-type-pill" style="background:#EFF6FF; border-left:3px solid #2563EB;">
+              <strong style="color:#1D4ED8;">Supervised</strong> — learn from labelled pairs (input → output). Iris classification lives here.
+            </div>
+            <div class="ml-type-pill" style="background:#F5F3FF; border-left:3px solid #7C3AED;">
+              <strong style="color:#6D28D9;">Unsupervised</strong> — find structure without labels: clustering, dimensionality reduction.
+            </div>
+            <div class="ml-type-pill" style="background:#ECFDF5; border-left:3px solid #10B981;">
+              <strong style="color:#059669;">Reinforcement</strong> — agent learns by trial and error, maximising a reward signal.
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-size:.85rem; font-weight:700; margin-bottom:.55rem;">Supervised ML Workflow</div>
+          <ol style="padding-left:1.2rem; color:var(--muted); font-size:.84rem; line-height:1.95;">
+            <li>Collect labelled data</li>
+            <li>Split into <strong style="color:var(--text)">train</strong> and <strong style="color:var(--text)">test</strong> sets</li>
+            <li>Choose a model; fit it on the training set</li>
+            <li>Evaluate on the test set (never peeked at during training)</li>
+            <li>Tune hyperparameters; deploy when satisfied</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SECTION 2 — BIAS-VARIANCE
+  ══════════════════════════════════════════════════════════ -->
+  <section class="section" id="bias-variance">
+    <div class="section-title">Bias-Variance Tradeoff</div>
+    <p class="section-desc">Every model makes two kinds of errors. Understanding the tension between them is fundamental to building good models.</p>
+
+    <div class="viz-grid">
+      <!-- Left: scatter + polynomial curve -->
+      <div class="card">
+        <div style="font-size:.8rem; font-weight:600; color:var(--muted); margin-bottom:.5rem;">
+          POLYNOMIAL FIT · drag the slider to change complexity
+        </div>
+        <div id="bv-scatter"></div>
+        <div class="slider-wrap" style="margin-top:.9rem;">
+          <label>Model Complexity — polynomial degree <span id="bv-degree-label">3</span></label>
+          <input type="range" id="bv-degree" min="1" max="9" value="3" step="1">
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:.73rem; color:var(--muted); margin-top:-.2rem;">
+          <span>← High Bias (underfit)</span>
+          <span>High Variance (overfit) →</span>
+        </div>
+      </div>
+
+      <!-- Right: error chart + live status -->
+      <div style="display:flex; flex-direction:column; gap:1rem;">
+        <div class="card">
+          <div style="font-size:.8rem; font-weight:600; color:var(--muted); margin-bottom:.5rem;">
+            TRAIN vs TEST ERROR — across complexity levels
+          </div>
+          <div id="bv-error-chart"></div>
+          <div class="hint" style="margin-top:.35rem;">Vertical line = current degree · aim for the test error dip.</div>
+        </div>
+        <div class="card" id="bv-status-card">
+          <!-- Updated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Zone explainer cards -->
+    <div class="bv-zone-cards">
+      <div class="bv-zone-card underfit" id="bv-card-underfit">
+        <h4>High Bias — Underfitting</h4>
+        <p>Model too simple to capture the true pattern. Both train and test error are high. Try degree 1–2 above.</p>
+      </div>
+      <div class="bv-zone-card balanced" id="bv-card-balanced">
+        <h4>Good Balance</h4>
+        <p>Complexity matches the data's true complexity. Train and test errors are both low and close together.</p>
+      </div>
+      <div class="bv-zone-card overfit" id="bv-card-overfit">
+        <h4>High Variance — Overfitting</h4>
+        <p>Model memorises training noise. Very low train error but high test error. Try degree 7–9 above.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1.25rem;">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.25rem;">
+        <div>
+          <div style="font-weight:700; font-size:.9rem; margin-bottom:.35rem;">Bias²</div>
+          <p style="font-size:.82rem; color:var(--muted); line-height:1.6;">Error from <strong style="color:var(--text)">wrong model assumptions</strong>. A straight line fitting a sine wave has high bias — it's systematically wrong everywhere.</p>
+        </div>
+        <div>
+          <div style="font-weight:700; font-size:.9rem; margin-bottom:.35rem;">Variance</div>
+          <p style="font-size:.82rem; color:var(--muted); line-height:1.6;">Error from <strong style="color:var(--text)">sensitivity to noise</strong>. A degree-9 polynomial wiggles to hit every noisy point — change the training set slightly and the curve changes dramatically.</p>
+        </div>
+      </div>
+      <div class="formula" style="margin-top:.85rem; white-space:normal; text-align:center; font-size:.88rem; padding:.75rem;">
+        Total Error &nbsp;=&nbsp; Bias² &nbsp;+&nbsp; Variance &nbsp;+&nbsp; Irreducible Noise
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SECTION 3 — DATA SPLITTING
+  ══════════════════════════════════════════════════════════ -->
+  <section class="section" id="data-splitting">
+    <div class="section-title">Data Splitting Strategies</div>
+    <p class="section-desc">You must evaluate your model on data it has <em>never</em> seen during training — otherwise you're measuring memorisation, not generalisation.</p>
+
+    <div class="viz-grid">
+      <div class="card">
+        <div style="font-size:.8rem; font-weight:600; color:var(--muted); margin-bottom:.6rem;">
+          ALL 150 IRIS SAMPLES · <span style="color:#1D4ED8;">blue = train</span> &nbsp; <span style="color:#C2410C;">orange = test</span>
+        </div>
+        <div id="split-viz"></div>
+        <div class="split-stats-row">
+          <div class="split-stat train">
+            <div class="ss-label">Training</div>
+            <div class="ss-val" id="split-train-count">105</div>
+            <div style="font-size:.68rem; opacity:.7;">samples</div>
+          </div>
+          <div class="split-stat test">
+            <div class="ss-label">Test</div>
+            <div class="ss-val" id="split-test-count">45</div>
+            <div style="font-size:.68rem; opacity:.7;">samples</div>
+          </div>
+        </div>
+        <div class="slider-wrap" style="margin-top:1rem;">
+          <label>Training set size <span id="split-pct-label">70%</span></label>
+          <input type="range" id="split-pct" min="50" max="90" value="70" step="5">
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:1rem;">
+        <div class="card">
+          <div class="warn-box">
+            <strong>Golden Rule:</strong> never evaluate on training data. A model that has "seen" a sample will appear to perform well on it even if it just memorised noise. The test set must be held out until the very end.
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-size:.88rem; font-weight:700; margin-bottom:.7rem;">Common Split Ratios</div>
+          <div style="display:flex; flex-direction:column; gap:.55rem; font-size:.82rem;">
+            <div style="display:flex; align-items:center; gap:.8rem;">
+              <div style="width:44px; height:10px; flex-shrink:0; border-radius:3px; background:linear-gradient(90deg,#2563EB 70%,#EA580C 30%)"></div>
+              <div><strong>70 / 30</strong> — good for small datasets; enough test samples for reliable estimates.</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:.8rem;">
+              <div style="width:44px; height:10px; flex-shrink:0; border-radius:3px; background:linear-gradient(90deg,#2563EB 80%,#EA580C 20%)"></div>
+              <div><strong>80 / 20</strong> — most common default; good balance for medium-sized datasets.</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:.8rem;">
+              <div style="width:44px; height:10px; flex-shrink:0; border-radius:3px; background:linear-gradient(90deg,#2563EB 60%,#8B5CF6 20%,#EA580C 20%)"></div>
+              <div><strong>60 / 20 / 20</strong> — adds a <em>validation</em> set for hyperparameter tuning.</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-size:.88rem; font-weight:700; margin-bottom:.45rem;">Validation vs Test Set</div>
+          <p style="font-size:.82rem; color:var(--muted); line-height:1.6;">
+            When you tune hyperparameters you inadvertently "use" the validation set. The <strong style="color:var(--text)">test set</strong> must be untouched until the very final evaluation — it gives your honest estimate of real-world performance.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SECTION 4 — CROSS-VALIDATION
+  ══════════════════════════════════════════════════════════ -->
+  <section class="section" id="cross-validation">
+    <div class="section-title">Cross-Validation Techniques</div>
+    <p class="section-desc">A single train/test split can be lucky or unlucky. Cross-validation rotates which samples are held out, giving a more reliable performance estimate.</p>
+
+    <div class="viz-grid">
+      <div class="card">
+        <div style="font-size:.8rem; font-weight:600; color:var(--muted); margin-bottom:.65rem;">
+          K-FOLD VISUALISER — highlighted fold = validation set, rest = training
+        </div>
+        <div id="cv-viz"></div>
+        <div class="cv-fold-stats" id="cv-fold-stats"></div>
+        <div class="hint" style="margin-top:.5rem;">KNN (k=3) accuracy computed on the real Iris dataset for each fold.</div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:1rem;">
+        <div class="card">
+          <div class="cv-controls">
+            <div>
+              <div style="font-size:.76rem; font-weight:700; color:var(--muted); margin-bottom:.4rem; text-transform:uppercase; letter-spacing:.04em;">Number of Folds (k)</div>
+              <div class="toggle-group">
+                <button class="toggle-btn" id="cv-k3"  onclick="setCVK(3)">k = 3</button>
+                <button class="toggle-btn active" id="cv-k5" onclick="setCVK(5)">k = 5</button>
+                <button class="toggle-btn" id="cv-k10" onclick="setCVK(10)">k = 10</button>
+              </div>
+            </div>
+            <button class="btn btn-outline" onclick="cvStep()">▶ Next Fold</button>
+          </div>
+          <div style="background:var(--bg); border-radius:8px; padding:.7rem 1rem;">
+            <div class="cv-info-row"><span style="color:var(--muted);">Current fold</span><strong id="cv-current-fold">1 / 5</strong></div>
+            <div class="cv-info-row"><span style="color:var(--muted);">Validation samples</span><strong id="cv-val-count">30</strong></div>
+            <div class="cv-info-row"><span style="color:var(--muted);">Training samples</span><strong id="cv-train-count">120</strong></div>
+            <div class="cv-info-row"><span style="color:var(--muted);">Mean accuracy ± std</span><strong id="cv-mean-acc" style="color:var(--accent)">—</strong></div>
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-size:.88rem; font-weight:700; margin-bottom:.6rem;">Other CV Techniques</div>
+          <div style="display:flex; flex-direction:column; gap:.5rem; font-size:.82rem;">
+            <div style="padding:.5rem .75rem; background:var(--bg); border-radius:7px;">
+              <strong>Stratified k-fold</strong> — each fold keeps the same class proportions. Essential for imbalanced data.
+            </div>
+            <div style="padding:.5rem .75rem; background:var(--bg); border-radius:7px;">
+              <strong>Leave-One-Out (LOOCV)</strong> — k = n; each sample is its own fold. Low bias, high variance, expensive.
+            </div>
+            <div style="padding:.5rem .75rem; background:var(--bg); border-radius:7px;">
+              <strong>Time-series split</strong> — always validate on <em>future</em> data; shuffled CV would leak future information.
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="explainer" style="margin:0;">
+            <strong>Choosing k:</strong> k = 5 or 10 works well in practice. Higher k means less bias (more training data per fold) but more variance and more computation. LOOCV maximises data use but is very noisy on small datasets.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SECTION 5 — MODEL EVALUATION METRICS OVERVIEW
+  ══════════════════════════════════════════════════════════ -->
+  <section class="section" id="metrics-overview">
+    <div class="section-title">Model Evaluation Metrics</div>
+    <p class="section-desc">The right metric depends on the problem type. Here's a quick reference — the dedicated pages have fully interactive demos.</p>
+
+    <div class="metrics-grid">
+      <div class="metrics-group">
+        <div class="metrics-group-header reg">
+          <span>📈</span> Regression Metrics
+        </div>
+        <div class="metric-row">
+          <strong>MAE</strong>
+          <span>Mean absolute error. Easy to interpret — average mistake in original units.</span>
+        </div>
+        <div class="metric-row">
+          <strong>MSE</strong>
+          <span>Mean squared error. Penalises large mistakes heavily; good for gradient-based training.</span>
+        </div>
+        <div class="metric-row">
+          <strong>RMSE</strong>
+          <span>Square root of MSE — back in original units like MAE, but still penalises outliers.</span>
+        </div>
+        <div class="metric-row">
+          <strong>R²</strong>
+          <span>Proportion of variance explained. 1 = perfect, 0 = as good as the mean, &lt; 0 = worse.</span>
+        </div>
+      </div>
+
+      <div class="metrics-group">
+        <div class="metrics-group-header cls">
+          <span>🎯</span> Classification Metrics
+        </div>
+        <div class="metric-row">
+          <strong>Accuracy</strong>
+          <span>% of correct predictions. Misleading on imbalanced classes.</span>
+        </div>
+        <div class="metric-row">
+          <strong>Precision</strong>
+          <span>Of all positive predictions, how many were correct? Minimises false positives.</span>
+        </div>
+        <div class="metric-row">
+          <strong>Recall</strong>
+          <span>Of all actual positives, how many were found? Minimises false negatives.</span>
+        </div>
+        <div class="metric-row">
+          <strong>F1</strong>
+          <span>Harmonic mean of precision and recall — balances both when classes are unequal.</span>
+        </div>
+        <div class="metric-row">
+          <strong>ROC / AUC</strong>
+          <span>Measures discrimination across all thresholds. AUC = 1 is perfect; 0.5 = random.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick when-to-use guide -->
+    <div class="card" style="margin-top:1.25rem;">
+      <div style="font-size:.88rem; font-weight:700; margin-bottom:.65rem;">When to Use Which Metric</div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:.75rem; font-size:.82rem;">
+        <div style="padding:.6rem .85rem; background:#ECFDF5; border-radius:8px; border-left:3px solid #10B981;">
+          <strong style="color:#065F46;">Balanced classes?</strong><br>
+          <span style="color:var(--muted);">Accuracy is fine — easy to explain to stakeholders.</span>
+        </div>
+        <div style="padding:.6rem .85rem; background:#FEF3C7; border-radius:8px; border-left:3px solid #F59E0B;">
+          <strong style="color:#92400E;">Imbalanced classes?</strong><br>
+          <span style="color:var(--muted);">Use F1, Precision/Recall or ROC-AUC instead of accuracy.</span>
+        </div>
+        <div style="padding:.6rem .85rem; background:#EFF6FF; border-radius:8px; border-left:3px solid #2563EB;">
+          <strong style="color:#1D4ED8;">False positives costly?</strong><br>
+          <span style="color:var(--muted);">Optimise Precision (spam filters, fraud detection).</span>
+        </div>
+        <div style="padding:.6rem .85rem; background:#FEF2F2; border-radius:8px; border-left:3px solid #EF4444;">
+          <strong style="color:#991B1B;">False negatives costly?</strong><br>
+          <span style="color:var(--muted);">Optimise Recall (disease screening, safety systems).</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:1rem; margin-top:1rem; flex-wrap:wrap;">
+      <a href="regression.html" class="btn btn-outline" style="flex:1; justify-content:center; min-width:160px;">
+        📈 Interactive Regression Metrics →
+      </a>
+      <a href="classification.html" class="btn btn-outline" style="flex:1; justify-content:center; min-width:160px;">
+        🎯 Interactive Classification Metrics →
+      </a>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SECTION 6 — OVERFITTING PREVENTION
+  ══════════════════════════════════════════════════════════ -->
+  <section class="section" id="overfitting">
+    <div class="section-title">Overfitting Prevention</div>
+    <p class="section-desc">When a model performs much better on training data than on new data, it has overfit. These are the main tools to prevent it.</p>
+
+    <div class="viz-grid">
+      <!-- Left: learning curves + regularisation -->
+      <div style="display:flex; flex-direction:column; gap:1rem;">
+        <div class="card">
+          <div style="font-size:.8rem; font-weight:600; color:var(--muted); margin-bottom:.5rem;">
+            LEARNING CURVES — how more training data reduces the gap
+          </div>
+          <div id="learning-curves-chart"></div>
+          <div class="learn-legend">
+            <div class="learn-legend-item"><div class="ll-line" style="background:#2563EB;"></div>Train error</div>
+            <div class="learn-legend-item"><div class="ll-line" style="background:#DC2626;"></div>Validation error</div>
+          </div>
+          <div class="hint" style="margin-top:.4rem;">
+            KNN (k=3) on Iris with a fixed 30-sample validation set. As training size grows, the gap closes.
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-size:.88rem; font-weight:700; margin-bottom:.4rem;">Regularisation (Ridge / L2)</div>
+          <p style="font-size:.82rem; color:var(--muted); margin-bottom:.75rem; line-height:1.55;">
+            Penalises large coefficients, forcing the model to stay smoother. λ = 0 → overfit (degree-9 polynomial); increase λ to tame the curve.
+          </p>
+          <div class="slider-wrap">
+            <label>Regularisation strength λ <span id="reg-lambda-label">0</span></label>
+            <input type="range" id="reg-lambda" min="0" max="100" value="0" step="1">
+          </div>
+          <div id="reg-scatter"></div>
+          <div class="hint" style="margin-top:.3rem;">
+            Grey dashes = true function &nbsp;|&nbsp; Red = degree-9 polynomial fit (with or without L2 penalty)
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: strategies -->
+      <div>
+        <div class="card" style="margin-bottom:1rem;">
+          <div style="font-size:.88rem; font-weight:700; margin-bottom:.35rem;">How to Detect Overfitting</div>
+          <div class="explainer" style="margin:0 0 .75rem;">
+            Train error is much <strong>lower</strong> than validation / test error. The gap between the two curves in a learning-curve plot is the clearest signal.
+          </div>
+          <div class="formula" style="white-space:normal; font-size:.82rem;">
+            Overfitting gap = Val Error − Train Error &nbsp; (should be small)
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-size:.88rem; font-weight:700; margin-bottom:.6rem;">Prevention Strategies</div>
+          <div class="strategy-grid">
+            <div class="strategy-card">
+              <span class="sc-icon">📈</span>
+              <h4>More Data</h4>
+              <p>Usually the most effective fix. More examples make it harder to memorise noise.</p>
+            </div>
+            <div class="strategy-card">
+              <span class="sc-icon">⚖️</span>
+              <h4>Regularisation</h4>
+              <p>L1 (Lasso) → sparse models. L2 (Ridge) → small weights. Controlled by λ.</p>
+            </div>
+            <div class="strategy-card">
+              <span class="sc-icon">🌲</span>
+              <h4>Simpler Model</h4>
+              <p>Reduce degree, depth, or width. Start simple and add complexity only if needed.</p>
+            </div>
+            <div class="strategy-card">
+              <span class="sc-icon">🔀</span>
+              <h4>Cross-Validation</h4>
+              <p>Detects overfitting early. If CV score is far below train score, the model has overfit.</p>
+            </div>
+            <div class="strategy-card">
+              <span class="sc-icon">🎲</span>
+              <h4>Dropout</h4>
+              <p>For neural nets: randomly zero neurons during training so no single path is relied upon.</p>
+            </div>
+            <div class="strategy-card">
+              <span class="sc-icon">🔢</span>
+              <h4>Feature Selection</h4>
+              <p>More features = more ways to overfit. Remove irrelevant or redundant inputs first.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Built with D3.js · Dataset: Fisher Iris (UCI ML Repository) · Hosted on GitHub Pages
+</footer>
+
+<div id="ml-tooltip" style="
+  position:fixed; background:white; border:1px solid var(--border);
+  border-radius:8px; padding:.5rem .8rem; font-size:.78rem;
+  pointer-events:none; display:none; box-shadow:0 4px 14px rgba(0,0,0,.1);
+  z-index:999; line-height:1.7; min-width:130px;
+"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+<script src="js/iris-data.js"></script>
+<script src="js/ml-fundamentals.js"></script>
+</body>
+</html>
