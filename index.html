@@ -37,7 +37,7 @@
 
   <div class="nav-cards" style="max-width:960px; grid-template-columns: repeat(auto-fit, minmax(260px,1fr));">
     <a class="nav-card" href="ml-fundamentals.html">
-      <span class="icon">🧠</span>
+      <span class="icon">📐</span>
       <h2>ML Fundamentals</h2>
       <p>Bias-variance tradeoff, data splitting, cross-validation, evaluation metrics, and overfitting prevention — all interactive.</p>
       <div class="tag-row">
@@ -74,12 +74,12 @@
     <a class="nav-card" href="regression.html">
       <span class="icon">📈</span>
       <h2>Regression Metrics</h2>
-      <p>Evaluate models that predict continuous numbers. Interactive toy demo + real Iris regression.</p>
+      <p>Evaluate models that predict continuous numbers. MAE, MSE, R², and polynomial regression — with interactive demos and real Iris data.</p>
       <div class="tag-row">
         <span class="tag blue">MAE</span>
-        <span class="tag purple">MSE</span>
-        <span class="tag pink">RMSE</span>
+        <span class="tag purple">RMSE</span>
         <span class="tag green">R²</span>
+        <span class="tag amber">Polynomial</span>
       </div>
     </a>
 
@@ -150,10 +150,21 @@
     <p style="text-align:center; color:var(--muted); font-size:.88rem; margin-bottom:1.5rem;">Each page builds on the last. Start at step 1 and work through — or jump to whatever you need.</p>
     <div id="learning-path" style="display:flex; flex-wrap:wrap; gap:0; justify-content:center; align-items:stretch;"></div>
   </div>
+
+  <div style="max-width:960px; margin: 2.5rem auto 0; text-align:center; padding: 2rem; background: linear-gradient(135deg, #EEF2FF 0%, #F0FDF4 100%); border-radius: 16px;">
+    <div style="font-size:1.5rem; margin-bottom:.5rem;">🎓</div>
+    <h2 style="font-size:1rem; font-weight:700; margin-bottom:.4rem;">What's next?</h2>
+    <p style="font-size:.88rem; color:var(--muted); max-width:500px; margin:0 auto 1rem;">You've covered the full journey from raw data to deep learning. The best way to cement this is to apply it to a real problem of your own.</p>
+    <div style="display:flex; gap:.75rem; flex-wrap:wrap; justify-content:center;">
+      <a href="https://www.kaggle.com/competitions" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:.4rem;background:white;color:#0F172A;border:1px solid #E2E8F0;border-radius:8px;padding:.5rem 1rem;font-size:.85rem;font-weight:600;text-decoration:none;transition:box-shadow .15s;" onmouseover="this.style.boxShadow='0 2px 8px rgba(0,0,0,.1)'" onmouseout="this.style.boxShadow=''">Kaggle competitions →</a>
+      <a href="https://scikit-learn.org/stable/tutorial/index.html" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:.4rem;background:white;color:#0F172A;border:1px solid #E2E8F0;border-radius:8px;padding:.5rem 1rem;font-size:.85rem;font-weight:600;text-decoration:none;transition:box-shadow .15s;" onmouseover="this.style.boxShadow='0 2px 8px rgba(0,0,0,.1)'" onmouseout="this.style.boxShadow=''">scikit-learn tutorials →</a>
+      <a href="https://www.fast.ai" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:.4rem;background:white;color:#0F172A;border:1px solid #E2E8F0;border-radius:8px;padding:.5rem 1rem;font-size:.85rem;font-weight:600;text-decoration:none;transition:box-shadow .15s;" onmouseover="this.style.boxShadow='0 2px 8px rgba(0,0,0,.1)'" onmouseout="this.style.boxShadow=''">fast.ai (practical deep learning) →</a>
+    </div>
+  </div>
 </main>
 
 <footer>
-  Built with D3.js · Dataset: Fisher Iris (UCI ML Repository) · Hosted on GitHub Pages
+  Dataset: Fisher Iris (UCI ML Repository) · Hosted on GitHub Pages
 </footer>
 
 <script>

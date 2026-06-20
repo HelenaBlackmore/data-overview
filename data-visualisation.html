@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Visualisation — Data &amp; ML</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="index.html">Data</a>
+    <ul class="nav-links">
+      <li><a href="ml-fundamentals.html">ML Fundamentals</a></li>
+      <li><a href="explore.html">Explore Data</a></li>
+      <li><a href="statistics.html">Statistics</a></li>
+      <li><a href="preprocess.html">Data Prep</a></li>
+      <li><a href="regression.html">Regression</a></li>
+      <li><a href="classification.html">Classification</a></li>
+      <li><a href="supervised.html">Supervised ML</a></li>
+      <li><a href="unsupervised.html">Unsupervised ML</a></li>
+      <li><a href="deep-learning.html">Deep Learning</a></li>
+      <li><a href="data-visualisation.html" class="active">Data Viz</a></li>
+    </ul>
+    <button class="nav-hamburger" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<main>
+  <div class="page-header">
+    <p class="breadcrumb"><a href="index.html">Home</a> / Data Visualisation</p>
+    <h1>Data Visualisation</h1>
+    <p>Choosing the right chart and reading it correctly is half the battle in data analysis.</p>
+  </div>
+
+  <!-- ── WHEN TO USE WHICH CHART ── -->
+  <section class="section">
+    <div class="section-title">Choosing the Right Chart</div>
+    <p class="section-desc">Every chart type answers a different question. Pick the wrong one and you obscure the pattern; pick the right one and it jumps out immediately.</p>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem;">
+      <div class="card" style="border-top:3px solid #4F46E5;">
+        <div style="font-size:1.3rem; margin-bottom:.3rem;">📊 Bar chart</div>
+        <p style="font-size:.82rem; color:var(--muted);"><strong>Question:</strong> How do categories compare?<br><strong>Use when:</strong> you have a discrete category axis and want to compare sizes, counts, or averages.</p>
+      </div>
+      <div class="card" style="border-top:3px solid #059669;">
+        <div style="font-size:1.3rem; margin-bottom:.3rem;">📉 Line chart</div>
+        <p style="font-size:.82rem; color:var(--muted);"><strong>Question:</strong> How does something change over time?<br><strong>Use when:</strong> the x-axis is ordered (usually time) and you want to show trends or rates of change.</p>
+      </div>
+      <div class="card" style="border-top:3px solid #DB2777;">
+        <div style="font-size:1.3rem; margin-bottom:.3rem;">⚫ Scatter plot</div>
+        <p style="font-size:.82rem; color:var(--muted);"><strong>Question:</strong> Is there a relationship between two variables?<br><strong>Use when:</strong> both axes are continuous and you want to see correlation, clusters, or outliers.</p>
+      </div>
+      <div class="card" style="border-top:3px solid #B45309;">
+        <div style="font-size:1.3rem; margin-bottom:.3rem;">🏔️ Histogram</div>
+        <p style="font-size:.82rem; color:var(--muted);"><strong>Question:</strong> What does the distribution look like?<br><strong>Use when:</strong> you have one continuous variable and want to see its shape — normal, skewed, bimodal.</p>
+      </div>
+      <div class="card" style="border-top:3px solid #0891B2;">
+        <div style="font-size:1.3rem; margin-bottom:.3rem;">📦 Box plot</div>
+        <p style="font-size:.82rem; color:var(--muted);"><strong>Question:</strong> How does spread compare across groups?<br><strong>Use when:</strong> you want to compare medians, IQR, and outliers for several categories at once.</p>
+      </div>
+      <div class="card" style="border-top:3px solid #7C3AED;">
+        <div style="font-size:1.3rem; margin-bottom:.3rem;">🟥 Heatmap</div>
+        <p style="font-size:.82rem; color:var(--muted);"><strong>Question:</strong> How do all pairs of variables relate?<br><strong>Use when:</strong> you want a quick overview of correlations across many features simultaneously.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SCATTER PLOT ── -->
+  <section class="section">
+    <div class="section-title">Scatter Plot — Relationships Between Variables</div>
+    <p class="section-desc">Each dot is one Iris flower. Use the selectors to change which features go on each axis, then notice how some pairs reveal clear separation between species — and some don't.</p>
+
+    <div class="card">
+      <div class="viz-grid">
+        <div>
+          <svg id="scatter-svg" style="width:100%; height:320px;"></svg>
+          <p class="hint" id="scatter-hint"></p>
+        </div>
+        <div>
+          <div class="slider-wrap" style="margin-bottom:.75rem;">
+            <label style="font-size:.8rem; font-weight:700;">X axis</label>
+            <select id="scatter-x" style="width:100%; padding:.4rem .6rem; border:1px solid var(--border); border-radius:8px; font-size:.85rem; margin-top:.3rem; background:white;">
+              <option value="sepal_length">Sepal Length</option>
+              <option value="sepal_width">Sepal Width</option>
+              <option value="petal_length" selected>Petal Length</option>
+              <option value="petal_width">Petal Width</option>
+            </select>
+          </div>
+          <div class="slider-wrap" style="margin-bottom:1rem;">
+            <label style="font-size:.8rem; font-weight:700;">Y axis</label>
+            <select id="scatter-y" style="width:100%; padding:.4rem .6rem; border:1px solid var(--border); border-radius:8px; font-size:.85rem; margin-top:.3rem; background:white;">
+              <option value="sepal_length">Sepal Length</option>
+              <option value="sepal_width">Sepal Width</option>
+              <option value="petal_length">Petal Length</option>
+              <option value="petal_width" selected>Petal Width</option>
+            </select>
+          </div>
+          <div id="scatter-stats" style="font-size:.82rem; color:var(--muted); line-height:1.8;"></div>
+          <div style="margin-top:1rem;">
+            <div style="font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin-bottom:.4rem;">Species</div>
+            <div id="scatter-legend"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <details class="code-block" style="margin-top:1rem;">
+      <summary><span class="arrow">▶</span> Python — Scatter plot with matplotlib &amp; seaborn</summary>
+      <pre><code class="language-python">import seaborn as sns
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_iris
+import pandas as pd
+
+iris = load_iris()
+df = pd.DataFrame(iris.data, columns=iris.feature_names)
+df['species'] = [iris.target_names[t] for t in iris.target]
+
+# Seaborn scatter (automatic colour by species)
+sns.scatterplot(data=df, x='petal length (cm)', y='petal width (cm)',
+                hue='species', palette='Set2', alpha=0.8)
+plt.title('Iris — Petal Length vs Petal Width')
+plt.tight_layout()
+plt.show()
+
+# Or a full pairplot of all feature combinations
+sns.pairplot(df, hue='species', palette='Set2', diag_kind='kde')
+plt.show()
+</code></pre>
+    </details>
+  </section>
+
+  <!-- ── HISTOGRAM ── -->
+  <section class="section">
+    <div class="section-title">Histogram — Distributions</div>
+    <p class="section-desc">A histogram groups values into bins and shows how many fall in each. Use it to spot whether data is roughly normal, skewed, or multimodal. Choose a feature and see how the three species overlap — or separate.</p>
+
+    <div class="card">
+      <div class="viz-grid">
+        <div>
+          <svg id="hist-svg" style="width:100%; height:300px;"></svg>
+        </div>
+        <div>
+          <div class="slider-wrap" style="margin-bottom:.75rem;">
+            <label style="font-size:.8rem; font-weight:700;">Feature</label>
+            <select id="hist-feature" style="width:100%; padding:.4rem .6rem; border:1px solid var(--border); border-radius:8px; font-size:.85rem; margin-top:.3rem; background:white;">
+              <option value="sepal_length">Sepal Length</option>
+              <option value="sepal_width">Sepal Width</option>
+              <option value="petal_length" selected>Petal Length</option>
+              <option value="petal_width">Petal Width</option>
+            </select>
+          </div>
+          <div class="slider-wrap" style="margin-bottom:1rem;">
+            <label style="font-size:.8rem; font-weight:700;">Bins <span id="hist-bins-val">15</span></label>
+            <input type="range" id="hist-bins" min="5" max="30" value="15" step="1">
+          </div>
+          <div class="toggle-group" style="margin-bottom:1rem;">
+            <button class="toggle-btn active" id="hist-all">All species</button>
+            <button class="toggle-btn" id="hist-split">By species</button>
+          </div>
+          <div id="hist-info" class="explainer" style="font-size:.82rem;"></div>
+        </div>
+      </div>
+    </div>
+
+    <details class="code-block" style="margin-top:1rem;">
+      <summary><span class="arrow">▶</span> Python — Histogram with matplotlib &amp; seaborn</summary>
+      <pre><code class="language-python">import seaborn as sns
+import matplotlib.pyplot as plt
+
+fig, axes = plt.subplots(1, 2, figsize=(12, 4))
+
+# All species combined
+axes[0].hist(df['petal length (cm)'], bins=15, color='#4F46E5', alpha=0.7, edgecolor='white')
+axes[0].set_title('Petal Length — All species')
+axes[0].set_xlabel('Petal Length (cm)')
+
+# Overlapping histograms per species
+for sp, grp in df.groupby('species'):
+    axes[1].hist(grp['petal length (cm)'], bins=12, alpha=0.6, label=sp, edgecolor='white')
+axes[1].legend()
+axes[1].set_title('Petal Length — By species')
+
+plt.tight_layout()
+plt.show()
+
+# Or use seaborn's displot for KDE curves too
+sns.displot(df, x='petal length (cm)', hue='species', kind='kde', fill=True)
+plt.show()
+</code></pre>
+    </details>
+  </section>
+
+  <!-- ── BAR CHART ── -->
+  <section class="section">
+    <div class="section-title">Bar Chart — Comparing Group Means</div>
+    <p class="section-desc">Bar charts compare a summary statistic (here, the mean) across categories. The error bars show ± one standard deviation — they tell you how spread the values are within each species, not just where the average sits.</p>
+
+    <div class="card">
+      <div class="viz-grid">
+        <div>
+          <svg id="bar-svg" style="width:100%; height:300px;"></svg>
+        </div>
+        <div>
+          <div class="slider-wrap" style="margin-bottom:1rem;">
+            <label style="font-size:.8rem; font-weight:700;">Feature</label>
+            <select id="bar-feature" style="width:100%; padding:.4rem .6rem; border:1px solid var(--border); border-radius:8px; font-size:.85rem; margin-top:.3rem; background:white;">
+              <option value="sepal_length" selected>Sepal Length</option>
+              <option value="sepal_width">Sepal Width</option>
+              <option value="petal_length">Petal Length</option>
+              <option value="petal_width">Petal Width</option>
+            </select>
+          </div>
+          <div id="bar-stats" style="font-size:.82rem; color:var(--muted); line-height:2;"></div>
+          <div class="explainer" style="margin-top:1rem; font-size:.82rem;">
+            <strong>Error bars (± std dev)</strong> are important — two bars at the same height can still have very different spread. Wide bars mean high variance: the average is real but individual values vary a lot.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <details class="code-block" style="margin-top:1rem;">
+      <summary><span class="arrow">▶</span> Python — Bar chart with error bars</summary>
+      <pre><code class="language-python">import seaborn as sns
+import matplotlib.pyplot as plt
+
+# seaborn barplot shows mean + 95% CI by default
+sns.barplot(data=df, x='species', y='sepal length (cm)',
+            palette='Set2', capsize=0.1)
+plt.title('Mean Sepal Length by Species (± 95% CI)')
+plt.tight_layout()
+plt.show()
+
+# Or compute manually with pandas
+summary = df.groupby('species')['sepal length (cm)'].agg(['mean', 'std'])
+summary.plot(kind='bar', y='mean', yerr='std', capsize=5,
+             color='#4F46E5', alpha=0.8, legend=False)
+plt.title('Mean ± Std Dev — Sepal Length by Species')
+plt.xticks(rotation=0)
+plt.tight_layout()
+plt.show()
+</code></pre>
+    </details>
+  </section>
+
+  <!-- ── BOX PLOT ── -->
+  <section class="section">
+    <div class="section-title">Box Plot — Spread and Outliers</div>
+    <p class="section-desc">Box plots pack a lot of information into a small space: median, IQR, range, and outliers — all in one view. Great for comparing the full distribution across groups, not just the mean.</p>
+
+    <div class="card">
+      <div class="viz-grid">
+        <div>
+          <svg id="box-svg" style="width:100%; height:320px;"></svg>
+        </div>
+        <div>
+          <div class="slider-wrap" style="margin-bottom:1rem;">
+            <label style="font-size:.8rem; font-weight:700;">Feature</label>
+            <select id="box-feature" style="width:100%; padding:.4rem .6rem; border:1px solid var(--border); border-radius:8px; font-size:.85rem; margin-top:.3rem; background:white;">
+              <option value="sepal_length">Sepal Length</option>
+              <option value="sepal_width">Sepal Width</option>
+              <option value="petal_length" selected>Petal Length</option>
+              <option value="petal_width">Petal Width</option>
+            </select>
+          </div>
+          <div id="box-legend" style="margin-bottom:1rem;"></div>
+          <div style="background:var(--bg); border-radius:10px; padding:.8rem; font-size:.8rem; line-height:1.9;">
+            <div style="font-weight:700; margin-bottom:.3rem; font-size:.75rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted);">How to read a box plot</div>
+            <div><span style="display:inline-block;width:12px;height:3px;background:#475569;vertical-align:middle;margin-right:.4rem;"></span>Top/bottom whiskers = min/max (excl. outliers)</div>
+            <div><span style="display:inline-block;width:12px;height:10px;background:#E2E8F0;border:2px solid #475569;vertical-align:middle;margin-right:.4rem;"></span>Box = 25th–75th percentile (IQR)</div>
+            <div><span style="display:inline-block;width:12px;height:3px;background:#4F46E5;vertical-align:middle;margin-right:.4rem;"></span>Line inside box = median</div>
+            <div><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#DB2777;vertical-align:middle;margin-right:.4rem;"></span>Dots beyond whiskers = outliers</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <details class="code-block" style="margin-top:1rem;">
+      <summary><span class="arrow">▶</span> Python — Box plot</summary>
+      <pre><code class="language-python">import seaborn as sns
+import matplotlib.pyplot as plt
+
+fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+
+# seaborn boxplot
+sns.boxplot(data=df, x='species', y='petal length (cm)',
+            palette='Set2', ax=axes[0])
+axes[0].set_title('Box plot — Petal Length by Species')
+
+# Add individual points on top (strip plot)
+sns.stripplot(data=df, x='species', y='petal length (cm)',
+              color='black', alpha=0.3, size=3, ax=axes[0])
+
+# Or all features at once as a violin plot (richer than box)
+df_long = df.melt(id_vars='species', var_name='feature', value_name='cm')
+sns.violinplot(data=df_long, x='feature', y='cm', hue='species',
+               palette='Set2', ax=axes[1])
+axes[1].set_title('Violin plot — all features')
+axes[1].tick_params(axis='x', rotation=20)
+
+plt.tight_layout()
+plt.show()
+</code></pre>
+    </details>
+  </section>
+
+  <!-- ── CORRELATION HEATMAP ── -->
+  <section class="section">
+    <div class="section-title">Correlation Heatmap — All Features at Once</div>
+    <p class="section-desc">A correlation matrix shows how strongly every pair of features is linearly related. Values range from −1 (perfect negative correlation) to +1 (perfect positive). Hover over a cell to see the exact value.</p>
+
+    <div class="card">
+      <div class="viz-grid">
+        <div>
+          <svg id="heatmap-svg" style="width:100%; height:320px;"></svg>
+          <p class="hint">Hover over a cell to see the correlation value and what it means.</p>
+        </div>
+        <div>
+          <div id="heatmap-tooltip-box" style="padding:1rem; background:var(--bg); border-radius:10px; font-size:.84rem; min-height:80px;">
+            <div style="color:var(--muted);">Hover a cell to inspect the correlation.</div>
+          </div>
+          <div class="explainer" style="margin-top:1rem; font-size:.82rem;">
+            <strong>Reading correlations:</strong><br>
+            ≥ 0.9 — very strong positive<br>
+            0.7–0.9 — strong positive<br>
+            0.3–0.7 — moderate<br>
+            0–0.3 — weak<br>
+            Negative values — inverse relationship<br><br>
+            <strong>Watch out:</strong> correlation ≠ causation, and these are <em>linear</em> correlations — a curved relationship might score near zero here.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <details class="code-block" style="margin-top:1rem;">
+      <summary><span class="arrow">▶</span> Python — Correlation heatmap with seaborn</summary>
+      <pre><code class="language-python">import seaborn as sns
+import matplotlib.pyplot as plt
+
+# Compute and plot the correlation matrix
+corr = df.drop(columns='species').corr()
+
+plt.figure(figsize=(7, 5))
+sns.heatmap(corr,
+            annot=True,       # show values in cells
+            fmt='.2f',        # 2 decimal places
+            cmap='coolwarm',  # blue=negative, red=positive
+            vmin=-1, vmax=1,
+            square=True,
+            linewidths=0.5)
+plt.title('Iris Feature Correlation Matrix')
+plt.tight_layout()
+plt.show()
+</code></pre>
+    </details>
+  </section>
+
+  <!-- ── LINE CHART ── -->
+  <section class="section">
+    <div class="section-title">Line Chart — Trends Over Time</div>
+    <p class="section-desc">Line charts connect ordered points — most often a time series. The Iris dataset has no time axis, so this uses simulated monthly temperature data to show the pattern. The principles are identical for any ordered sequence.</p>
+
+    <div class="card">
+      <div class="viz-grid">
+        <div>
+          <svg id="line-svg" style="width:100%; height:280px;"></svg>
+        </div>
+        <div>
+          <div class="toggle-group" style="margin-bottom:1rem;">
+            <button class="toggle-btn active" id="line-raw">Raw values</button>
+            <button class="toggle-btn" id="line-smooth">3-month rolling avg</button>
+          </div>
+          <div class="explainer" style="font-size:.82rem;">
+            <strong>Raw vs smoothed:</strong> raw values show every fluctuation; a rolling average smooths out noise to reveal the underlying trend. Be careful — heavy smoothing can hide important variation.
+          </div>
+          <div id="line-stats" style="margin-top:1rem; font-size:.82rem; color:var(--muted); line-height:1.8;"></div>
+        </div>
+      </div>
+    </div>
+
+    <details class="code-block" style="margin-top:1rem;">
+      <summary><span class="arrow">▶</span> Python — Line chart and rolling average</summary>
+      <pre><code class="language-python">import pandas as pd
+import matplotlib.pyplot as plt
+
+# Example: monthly average temperatures (°C) — fictional data
+months = pd.date_range('2023-01', periods=24, freq='MS')
+temps  = [3.2, 4.1, 7.8, 12.3, 16.9, 20.4, 22.1, 21.8, 17.5,
+          11.2, 6.3, 2.9, 2.1, 3.8, 8.2, 13.1, 17.4, 21.0,
+          23.3, 22.9, 18.2, 12.0, 6.8, 3.4]
+s = pd.Series(temps, index=months, name='Temperature (°C)')
+
+fig, ax = plt.subplots(figsize=(10, 4))
+s.plot(ax=ax, color='#4F46E5', alpha=0.5, label='Monthly')
+s.rolling(3, center=True).mean().plot(ax=ax, color='#DB2777',
+                                       linewidth=2, label='3-month rolling avg')
+ax.set_title('Monthly Temperature — Raw vs Rolling Average')
+ax.legend()
+plt.tight_layout()
+plt.show()
+</code></pre>
+    </details>
+  </section>
+
+  <section class="section">
+    <div class="section-title">Common Mistakes</div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1rem;">
+      <div class="card" style="border-left:3px solid #EF4444;">
+        <h4 style="font-size:.88rem; font-weight:700; margin-bottom:.3rem; color:#B91C1C;">Truncated Y-axis</h4>
+        <p style="font-size:.82rem; color:var(--muted);">Starting a bar chart at something other than zero exaggerates differences. A 2% change looks like a 5× jump. Always start bar charts at zero.</p>
+      </div>
+      <div class="card" style="border-left:3px solid #EF4444;">
+        <h4 style="font-size:.88rem; font-weight:700; margin-bottom:.3rem; color:#B91C1C;">3D charts</h4>
+        <p style="font-size:.82rem; color:var(--muted);">3D bar/pie charts distort size perception due to perspective. There is almost never a good reason to use a 3D chart — the third dimension adds confusion, not information.</p>
+      </div>
+      <div class="card" style="border-left:3px solid #EF4444;">
+        <h4 style="font-size:.88rem; font-weight:700; margin-bottom:.3rem; color:#B91C1C;">Pie charts for many categories</h4>
+        <p style="font-size:.82rem; color:var(--muted);">Humans are bad at comparing angles. With more than 4–5 slices, a bar chart is almost always clearer. Pie charts work only when you need to show one segment is roughly half or a quarter.</p>
+      </div>
+      <div class="card" style="border-left:3px solid #EF4444;">
+        <h4 style="font-size:.88rem; font-weight:700; margin-bottom:.3rem; color:#B91C1C;">Overplotting</h4>
+        <p style="font-size:.82rem; color:var(--muted);">When thousands of points overlap in a scatter plot, the density looks uniform and structure disappears. Fix with transparency (<code>alpha</code>), jitter, hexbin, or a 2D histogram.</p>
+      </div>
+      <div class="card" style="border-left:3px solid #EF4444;">
+        <h4 style="font-size:.88rem; font-weight:700; margin-bottom:.3rem; color:#B91C1C;">Correlation ≠ causation</h4>
+        <p style="font-size:.82rem; color:var(--muted);">A strong correlation on a scatter plot does not mean one variable causes the other. Always think about confounders and whether there is a plausible mechanism.</p>
+      </div>
+      <div class="card" style="border-left:3px solid #EF4444;">
+        <h4 style="font-size:.88rem; font-weight:700; margin-bottom:.3rem; color:#B91C1C;">Missing labels &amp; units</h4>
+        <p style="font-size:.82rem; color:var(--muted);">A chart without axis labels, units, or a title is unreadable in isolation. Always label everything — including the unit (cm, %, £) on each axis.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Dataset: Fisher Iris (UCI ML Repository) · Hosted on GitHub Pages
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script src="js/iris-data.js"></script>
+<script src="js/data-visualisation.js"></script>
+<script>
+(function(){
+  var nav = document.querySelector('nav');
+  window.addEventListener('scroll', function(){ nav.classList.toggle('scrolled', window.scrollY > 8); }, {passive:true});
+  var btn = document.querySelector('.nav-hamburger');
+  var links = document.querySelector('.nav-links');
+  if(btn && links){
+    btn.addEventListener('click', function(){ btn.classList.toggle('open'); links.classList.toggle('open'); });
+    links.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ btn.classList.remove('open'); links.classList.remove('open'); }); });
+  }
+})();
+</script>
+</body>
+</html>
