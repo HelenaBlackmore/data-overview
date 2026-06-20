@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   initScatterPlot();
   initR2Viz();
+  initPolyRegression();
   initIrisRegression();
 });
 
@@ -218,6 +219,195 @@ function initR2Viz() {
   });
 
   showMode('none');
+}
+
+// ── Polynomial Regression ────────────────────────────────────────────────────
+
+function initPolyRegression() {
+  // Seeded PRNG — same mulberry32 pattern used across the site
+  function mulberry32(seed) {
+    return function() {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  const rng = mulberry32(17);
+
+  // 20 noisy samples from sin(1.5x) on [0, 4]
+  const rawData = Array.from({ length: 20 }, (_, i) => {
+    const x = (i / 19) * 4;
+    const y = Math.sin(1.5 * x) + (rng() - 0.5) * 0.55;
+    return { x, y };
+  });
+
+  // Fit polynomial of given degree via normal equations + Gaussian elimination
+  function fitPoly(xs, ys, deg) {
+    const d = deg + 1;
+    const n = xs.length;
+    // Build XtX and Xty
+    const XtX = Array.from({ length: d }, () => new Array(d).fill(0));
+    const Xty = new Array(d).fill(0);
+    for (let i = 0; i < n; i++) {
+      const row = Array.from({ length: d }, (_, j) => Math.pow(xs[i], j));
+      for (let j = 0; j < d; j++) {
+        Xty[j] += row[j] * ys[i];
+        for (let k = 0; k < d; k++) XtX[j][k] += row[j] * row[k];
+      }
+    }
+    // Augmented matrix for Gaussian elimination
+    const A = XtX.map((row, i) => [...row, Xty[i]]);
+    for (let col = 0; col < d; col++) {
+      // Partial pivoting
+      let maxRow = col;
+      for (let r = col + 1; r < d; r++) {
+        if (Math.abs(A[r][col]) > Math.abs(A[maxRow][col])) maxRow = r;
+      }
+      [A[col], A[maxRow]] = [A[maxRow], A[col]];
+      for (let r = col + 1; r < d; r++) {
+        const f = A[r][col] / A[col][col];
+        for (let k = col; k <= d; k++) A[r][k] -= f * A[col][k];
+      }
+    }
+    // Back substitution
+    const beta = new Array(d).fill(0);
+    for (let i = d - 1; i >= 0; i--) {
+      beta[i] = A[i][d];
+      for (let j = i + 1; j < d; j++) beta[i] -= A[i][j] * beta[j];
+      beta[i] /= A[i][i];
+    }
+    return beta;
+  }
+
+  function polyVal(beta, x) {
+    return beta.reduce((s, b, i) => s + b * Math.pow(x, i), 0);
+  }
+
+  const container = document.getElementById('poly-plot');
+  if (!container) return;
+
+  const margin = { top: 16, right: 20, bottom: 48, left: 48 };
+  const W = Math.min(520, container.clientWidth || 520) - margin.left - margin.right;
+  const H = 300 - margin.top - margin.bottom;
+
+  const svg = d3.select('#poly-plot').append('svg')
+    .attr('viewBox', `0 0 ${W + margin.left + margin.right} ${H + margin.top + margin.bottom}`)
+    .attr('width', '100%')
+    .append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+  const xSc = d3.scaleLinear().domain([-0.1, 4.1]).range([0, W]);
+  const ySc = d3.scaleLinear().domain([-1.6, 1.8]).range([H, 0]);
+
+  // Grid
+  svg.append('g').attr('transform', `translate(0,${H})`)
+    .call(d3.axisBottom(xSc).ticks(5).tickSize(-H).tickFormat(''))
+    .call(g => { g.select('.domain').remove(); g.selectAll('.tick line').attr('stroke', '#E2E8F0'); });
+  svg.append('g')
+    .call(d3.axisLeft(ySc).ticks(6).tickSize(-W).tickFormat(''))
+    .call(g => { g.select('.domain').remove(); g.selectAll('.tick line').attr('stroke', '#E2E8F0'); });
+
+  // Axes
+  svg.append('g').attr('transform', `translate(0,${H})`)
+    .call(d3.axisBottom(xSc).ticks(5))
+    .call(g => { g.select('.domain').attr('stroke', '#CBD5E1'); g.selectAll('.tick text').attr('fill', '#64748B').attr('font-size', '11px'); });
+  svg.append('g').call(d3.axisLeft(ySc).ticks(6))
+    .call(g => { g.select('.domain').attr('stroke', '#CBD5E1'); g.selectAll('.tick text').attr('fill', '#64748B').attr('font-size', '11px'); });
+
+  svg.append('text').attr('x', W / 2).attr('y', H + 42).attr('text-anchor', 'middle').attr('fill', '#64748B').attr('font-size', '12px').text('x');
+  svg.append('text').attr('transform', 'rotate(-90)').attr('x', -H / 2).attr('y', -36).attr('text-anchor', 'middle').attr('fill', '#64748B').attr('font-size', '12px').text('y');
+
+  // True underlying curve (faint)
+  const truePoints = d3.range(0, 4.01, 0.05).map(x => ({ x, y: Math.sin(1.5 * x) }));
+  svg.append('path').datum(truePoints).attr('fill', 'none')
+    .attr('stroke', '#CBD5E1').attr('stroke-width', 1.5).attr('stroke-dasharray', '6,4')
+    .attr('d', d3.line().x(d => xSc(d.x)).y(d => ySc(d.y)));
+
+  // Fit curve path (will be updated)
+  const fitPath = svg.append('path').attr('fill', 'none').attr('stroke-width', 2.5).attr('stroke-linejoin', 'round');
+
+  // Data points on top
+  svg.selectAll('circle.poly-dot').data(rawData).enter().append('circle').attr('class', 'poly-dot')
+    .attr('cx', d => xSc(d.x)).attr('cy', d => ySc(d.y))
+    .attr('r', 5).attr('fill', '#4F46E5').attr('stroke', 'white').attr('stroke-width', 1.5).attr('opacity', 0.85);
+
+  // Legend
+  const leg = svg.append('g').attr('transform', `translate(${W - 130}, 4)`);
+  leg.append('line').attr('x1', 0).attr('y1', 6).attr('x2', 16).attr('y2', 6).attr('stroke', '#CBD5E1').attr('stroke-width', 1.5).attr('stroke-dasharray', '5,3');
+  leg.append('text').attr('x', 20).attr('y', 10).attr('font-size', '11px').attr('fill', '#94A3B8').text('True curve');
+  leg.append('line').attr('x1', 0).attr('y1', 22).attr('x2', 16).attr('y2', 22).attr('stroke', '#059669').attr('stroke-width', 2.5).attr('id', 'poly-leg-line');
+  leg.append('text').attr('x', 20).attr('y', 26).attr('font-size', '11px').attr('fill', '#64748B').text('Fitted curve');
+  leg.append('circle').attr('cx', 8).attr('cy', 38).attr('r', 5).attr('fill', '#4F46E5').attr('stroke', 'white').attr('stroke-width', 1.5);
+  leg.append('text').attr('x', 20).attr('y', 42).attr('font-size', '11px').attr('fill', '#64748B').text('Training data');
+
+  const CURVE_COLORS = { 1: '#64748B', 2: '#B45309', 3: '#059669', 4: '#059669', 5: '#4F46E5', 7: '#F97316', 9: '#DB2777' };
+
+  function update(deg) {
+    const xs = rawData.map(d => d.x);
+    const ys = rawData.map(d => d.y);
+    const beta = fitPoly(xs, ys, deg);
+
+    const preds = rawData.map(d => polyVal(beta, d.x));
+    const yMean = ys.reduce((a, b) => a + b, 0) / ys.length;
+    const ssTot = ys.reduce((s, y) => s + (y - yMean) ** 2, 0);
+    const ssRes = ys.reduce((s, y, i) => s + (y - preds[i]) ** 2, 0);
+    const r2   = Math.max(0, 1 - ssRes / ssTot);
+    const rmse = Math.sqrt(ssRes / ys.length);
+
+    document.getElementById('poly-r2').textContent   = r2.toFixed(4);
+    document.getElementById('poly-rmse').textContent = rmse.toFixed(4);
+
+    // Formula (show first 4 terms to keep it readable)
+    const terms = beta.slice(0, Math.min(deg + 1, 6)).map((b, i) => {
+      const sign = i === 0 ? '' : b >= 0 ? ' + ' : ' − ';
+      const val  = Math.abs(b).toFixed(3);
+      if (i === 0) return val;
+      if (i === 1) return `${sign}${val}x`;
+      return `${sign}${val}x^${i}`;
+    }).join('');
+    const trunc = deg >= 6 ? ' + …' : '';
+    document.getElementById('poly-formula').textContent = `ŷ = ${terms}${trunc}`;
+
+    // Verdict
+    const verdictEl = document.getElementById('poly-verdict');
+    let msg, bg, col;
+    if (deg === 1) {
+      msg = 'Underfitting — the straight line can\'t capture the curve. Too simple.';
+      bg = '#F1F5F9'; col = '#475569';
+    } else if (deg <= 5) {
+      msg = deg <= 4
+        ? 'Good fit — the curve follows the true pattern without chasing noise.'
+        : 'Still a good fit — slightly more flexible but not yet overfitting.';
+      bg = '#DCFCE7'; col = '#166534';
+    } else {
+      msg = 'Overfitting — the curve twists to hit every training point. R² looks great here, but it will fail on new data.';
+      bg = '#FEE2E2'; col = '#991B1B';
+    }
+    verdictEl.textContent = msg;
+    verdictEl.style.background = bg;
+    verdictEl.style.color = col;
+
+    // Draw the fit curve
+    const color = CURVE_COLORS[deg] || '#4F46E5';
+    const curvePoints = d3.range(-0.05, 4.1, 0.025).map(x => ({ x, y: polyVal(beta, x) }));
+    fitPath.datum(curvePoints)
+      .attr('stroke', color)
+      .attr('d', d3.line().x(d => xSc(d.x)).y(d => ySc(Math.max(-2, Math.min(2.5, d.y)))).defined(d => isFinite(d.y)));
+
+    // Update legend line colour
+    document.getElementById('poly-leg-line').setAttribute('stroke', color);
+  }
+
+  // Wire up degree buttons
+  document.querySelectorAll('.poly-deg').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.poly-deg').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      update(+this.dataset.deg);
+    });
+  });
+
+  update(3); // default degree
 }
 
 // ── Iris Regression ──────────────────────────────────────────────────────────

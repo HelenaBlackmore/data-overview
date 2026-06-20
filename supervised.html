@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Supervised Learning — Data</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="index.html">Data</a>
+    <ul class="nav-links">
+      <li><a href="ml-fundamentals.html">ML Fundamentals</a></li>
+      <li><a href="explore.html">Explore Data</a></li>
+      <li><a href="statistics.html">Statistics</a></li>
+      <li><a href="preprocess.html">Data Prep</a></li>
+      <li><a href="regression.html">Regression</a></li>
+      <li><a href="classification.html">Classification</a></li>
+      <li><a href="supervised.html" class="active">Supervised ML</a></li>
+      <li><a href="unsupervised.html">Unsupervised ML</a></li>
+      <li><a href="deep-learning.html">Deep Learning</a></li>
+    </ul>
+    <button class="nav-hamburger" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<main>
+  <div class="page-header">
+    <p class="breadcrumb"><a href="index.html">Home</a> / Supervised Learning</p>
+    <h1>Supervised Machine Learning</h1>
+    <p>Train a model on labelled examples so it can predict outcomes for new, unseen data.</p>
+  </div>
+
+  <!-- ── CONCEPT ── -->
+  <section class="section">
+    <div class="section-title">How supervised learning works</div>
+    <p class="section-desc">Every supervised learning problem has the same shape: labelled training data in, predictions out.</p>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:1rem;">
+      <div class="card" style="border-top:3px solid #4F46E5;">
+        <div style="font-size:1.6rem; margin-bottom:.5rem;">🏷️</div>
+        <h3 style="font-size:.95rem; font-weight:700; margin-bottom:.3rem;">Labelled training data</h3>
+        <p style="font-size:.84rem; color:var(--muted);">Each example has both inputs (features) and the correct answer (label). The model learns the relationship.</p>
+      </div>
+      <div class="card" style="border-top:3px solid #059669;">
+        <div style="font-size:1.6rem; margin-bottom:.5rem;">📐</div>
+        <h3 style="font-size:.95rem; font-weight:700; margin-bottom:.3rem;">Regression</h3>
+        <p style="font-size:.84rem; color:var(--muted);">Predict a <strong>continuous number</strong>. E.g. house price, temperature, sales revenue.</p>
+      </div>
+      <div class="card" style="border-top:3px solid #DB2777;">
+        <div style="font-size:1.6rem; margin-bottom:.5rem;">🎯</div>
+        <h3 style="font-size:.95rem; font-weight:700; margin-bottom:.3rem;">Classification</h3>
+        <p style="font-size:.84rem; color:var(--muted);">Predict a <strong>category</strong>. E.g. spam / not spam, customer will churn or stay, loan approved or rejected.</p>
+      </div>
+      <div class="card" style="border-top:3px solid #B45309;">
+        <div style="font-size:1.6rem; margin-bottom:.5rem;">🔁</div>
+        <h3 style="font-size:.95rem; font-weight:700; margin-bottom:.3rem;">Train / Test split</h3>
+        <p style="font-size:.84rem; color:var(--muted);">Hold back a portion of labelled data. Only use it to <em>test</em> — never to train. This measures real generalisation.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── LINEAR REGRESSION ── -->
+  <section class="section">
+    <div class="section-title">Linear Regression — House Prices</div>
+    <p class="section-desc">A linear regression model learns a straight-line (or multi-dimensional plane) that best fits the training data. Adjust the sliders to see how each feature affects the predicted price.</p>
+    <div class="warn-box" style="margin-bottom:1rem;">
+      <strong>Why this matters in practice:</strong> Property valuation, salary prediction, energy demand forecasting. Any time you need to predict a number from measurable inputs, linear regression is the first model to reach for — it's interpretable and fast.
+    </div>
+
+    <div class="card">
+      <div class="viz-grid">
+        <div>
+          <svg id="house-svg" class="chart-container" style="height:320px;"></svg>
+          <p class="hint">💡 The orange line is the regression fit for house size alone. Predicted price updates using all three features together.</p>
+        </div>
+        <div>
+          <div class="slider-wrap">
+            <label>House Size (sq ft) <span id="size-val">1500</span></label>
+            <input type="range" id="house-size" min="600" max="3000" value="1500" step="50">
+          </div>
+          <div class="slider-wrap">
+            <label>Bedrooms <span id="bed-val">3</span></label>
+            <input type="range" id="house-beds" min="1" max="6" value="3" step="1">
+          </div>
+          <div class="slider-wrap">
+            <label>Location Score <span id="loc-val">6.0</span></label>
+            <input type="range" id="house-loc" min="1" max="10" value="6" step="0.5">
+          </div>
+          <div style="margin-top:1.25rem; padding:1rem; background:var(--accent-bg); border-radius:10px;">
+            <div style="font-size:.75rem; font-weight:700; color:var(--accent-dark); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.3rem;">Predicted Price</div>
+            <div id="house-pred" style="font-size:2rem; font-weight:900; color:var(--accent); font-variant-numeric:tabular-nums;">£—</div>
+            <div id="house-formula" style="font-size:.76rem; color:var(--muted); margin-top:.4rem;"></div>
+          </div>
+          <div class="explainer" style="margin-top:1rem;">
+            <strong>Simple vs Multiple regression:</strong> using just size gives R²≈0.68. Adding bedrooms and location score pushes R²≈0.85 — more features can capture more of the variance.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <details class="code-block" style="margin-top:1rem;">
+      <summary><span class="arrow">▶</span> Python — Linear Regression with scikit-learn</summary>
+      <pre><code class="language-python">import pandas as pd
+import numpy as np
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import r2_score
+
+# Synthetic house data
+np.random.seed(42)
+n = 100
+sizes    = np.random.normal(1500, 400, n)
+bedrooms = np.random.poisson(3, n)
+location = np.random.uniform(1, 10, n)
+prices   = sizes * 150 + bedrooms * 10_000 + location * 5_000 + np.random.normal(0, 20_000, n)
+
+df = pd.DataFrame({'size': sizes, 'bedrooms': bedrooms, 'location': location, 'price': prices})
+
+X = df[['size', 'bedrooms', 'location']]
+y = df['price']
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+print(f"R²: {r2_score(y_test, model.predict(X_test)):.3f}")
+print(f"Coefficients: size={model.coef_[0]:.1f}, bedrooms={model.coef_[1]:.1f}, location={model.coef_[2]:.1f}")
+
+# Predict a new house
+new_house = pd.DataFrame({'size': [1800], 'bedrooms': [3], 'location': [7.5]})
+print(f"Predicted price: £{model.predict(new_house)[0]:,.0f}")
+</code></pre>
+    </details>
+  </section>
+
+  <!-- ── LOGISTIC REGRESSION ── -->
+  <section class="section">
+    <div class="section-title">Logistic Regression — Customer Churn</div>
+    <p class="section-desc">Logistic regression extends linear regression to classification. Instead of predicting a number, it outputs a <em>probability</em> via the sigmoid function. Adjust the customer profile to see how churn risk changes.</p>
+    <div class="warn-box" style="margin-bottom:1rem;">
+      <strong>Why this matters in practice:</strong> Subscription businesses (Netflix, Spotify, SaaS tools) run churn models continuously. Identifying a high-risk customer early means a retention offer can be sent before they cancel — far cheaper than acquiring a new customer.
+    </div>
+    <div class="explainer" style="margin-bottom:1rem;">
+      <strong>Predict before you try:</strong> Set account age to 3 months, usage to 2 hours, 6 support tickets, month-to-month contract. What probability do you expect? Then drag the sliders and see.
+    </div>
+
+    <div class="card">
+      <div class="viz-grid">
+        <div>
+          <svg id="sigmoid-svg" class="chart-container" style="height:300px;"></svg>
+          <p class="hint">💡 The curve is the sigmoid (S-shape). The dot shows where the current customer sits — left means low risk, right means high risk.</p>
+        </div>
+        <div>
+          <div class="slider-wrap">
+            <label>Account Age (months) <span id="age-val">24</span></label>
+            <input type="range" id="churn-age" min="1" max="60" value="24" step="1">
+          </div>
+          <div class="slider-wrap">
+            <label>Monthly Usage (hours) <span id="usage-val">15</span></label>
+            <input type="range" id="churn-usage" min="0" max="60" value="15" step="1">
+          </div>
+          <div class="slider-wrap">
+            <label>Support Tickets <span id="tickets-val">2</span></label>
+            <input type="range" id="churn-tickets" min="0" max="10" value="2" step="1">
+          </div>
+          <div class="slider-wrap">
+            <label>Contract Type <span id="contract-val">Month-to-month</span></label>
+            <input type="range" id="churn-contract" min="0" max="2" value="0" step="1">
+          </div>
+          <div style="margin-top:1.25rem;">
+            <div style="font-size:.75rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.5rem;">Churn Probability</div>
+            <div style="background:#F1F5F9; border-radius:8px; height:14px; overflow:hidden;">
+              <div id="churn-bar" style="height:100%; background:linear-gradient(90deg,#059669,#F59E0B,#EF4444); border-radius:8px; transition:width .25s; width:40%;"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:.72rem; color:var(--muted); margin-top:.25rem;"><span>0%</span><span>50%</span><span>100%</span></div>
+            <div id="churn-pred" style="font-size:2rem; font-weight:900; margin-top:.5rem; font-variant-numeric:tabular-nums;">40%</div>
+            <div id="churn-verdict" style="font-size:.84rem; font-weight:600; margin-top:.2rem;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:1rem; margin-top:1rem;">
+      <div class="card" style="border-color:#EF4444;">
+        <h4 style="font-size:.85rem; font-weight:700; color:#EF4444; margin-bottom:.3rem;">High risk factors</h4>
+        <ul style="font-size:.82rem; color:var(--muted); padding-left:1.1rem; line-height:1.8;">
+          <li>Account age &lt; 12 months</li>
+          <li>Monthly usage &lt; 10 hours</li>
+          <li>More than 3 support tickets</li>
+          <li>Month-to-month contract</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:#059669;">
+        <h4 style="font-size:.85rem; font-weight:700; color:#059669; margin-bottom:.3rem;">Low risk factors</h4>
+        <ul style="font-size:.82rem; color:var(--muted); padding-left:1.1rem; line-height:1.8;">
+          <li>Account age &gt; 24 months</li>
+          <li>Regular high usage</li>
+          <li>Few support issues</li>
+          <li>Annual or 2-year contract</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4 style="font-size:.85rem; font-weight:700; margin-bottom:.3rem;">Sigmoid formula</h4>
+        <div class="formula">σ(z) = 1 / (1 + e<sup style="font-size:.7rem;">-z</sup>)</div>
+        <p style="font-size:.82rem; color:var(--muted); margin-top:.5rem;">z is the linear combination of features × coefficients. σ squashes any real number into (0, 1) — a probability.</p>
+      </div>
+    </div>
+
+    <details class="code-block" style="margin-top:1rem;">
+      <summary><span class="arrow">▶</span> Python — Logistic Regression with scikit-learn</summary>
+      <pre><code class="language-python">from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import accuracy_score, classification_report
+
+# Scale features (important for logistic regression)
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled  = scaler.transform(X_test)
+
+model = LogisticRegression(random_state=42, max_iter=1000)
+model.fit(X_train_scaled, y_train)
+
+y_pred       = model.predict(X_test_scaled)
+y_pred_proba = model.predict_proba(X_test_scaled)
+
+print(f"Accuracy: {accuracy_score(y_test, y_pred):.2%}")
+print(classification_report(y_test, y_pred, target_names=['Stay', 'Churn']))
+
+# Predict probability for a new customer
+new_customer = scaler.transform([[24, 15, 2, 0]])  # age, usage, tickets, contract
+prob_churn = model.predict_proba(new_customer)[0][1]
+print(f"Churn probability: {prob_churn:.2%}")
+</code></pre>
+    </details>
+  </section>
+
+  <!-- ── DECISION TREES ── -->
+  <section class="section">
+    <div class="section-title">Decision Trees &amp; Random Forests — Loan Approval</div>
+    <p class="section-desc">A decision tree splits data by asking yes/no questions at each node. A random forest builds many trees on random subsets of data, then votes — more robust and less prone to overfitting.</p>
+    <div class="warn-box" style="margin-bottom:1rem;">
+      <strong>Why this matters in practice:</strong> Credit scoring, medical diagnosis triage, insurance risk rating. Decision trees are used where you need to explain <em>why</em> a decision was made (a regulatory requirement in finance and healthcare). Random forests are used when you need maximum accuracy and can sacrifice interpretability.
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem;">
+      <div class="card">
+        <h3 style="font-size:1rem; font-weight:700; margin-bottom:.75rem;">Decision Tree</h3>
+        <svg id="tree-svg" style="width:100%; height:280px;"></svg>
+        <p style="font-size:.8rem; color:var(--muted); margin-top:.5rem;">A single tree — easy to interpret, but can overfit to training data.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:1rem; font-weight:700; margin-bottom:.75rem;">Feature Importance — Random Forest</h3>
+        <svg id="fi-svg" style="width:100%; height:280px;"></svg>
+        <p style="font-size:.8rem; color:var(--muted); margin-top:.5rem;">Random forest scores each feature by how much it reduces impurity across all trees.</p>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1rem; margin-top:1rem;">
+      <div class="card" style="border-top:3px solid #4F46E5;">
+        <h4 style="font-size:.85rem; font-weight:700; margin-bottom:.4rem;">Decision Tree</h4>
+        <ul style="font-size:.82rem; color:var(--muted); padding-left:1.1rem; line-height:1.8;">
+          <li>Human-readable rules</li>
+          <li>Fast to train &amp; predict</li>
+          <li>Can overfit deeply</li>
+          <li>Sensitive to small data changes</li>
+        </ul>
+      </div>
+      <div class="card" style="border-top:3px solid #059669;">
+        <h4 style="font-size:.85rem; font-weight:700; margin-bottom:.4rem;">Random Forest</h4>
+        <ul style="font-size:.82rem; color:var(--muted); padding-left:1.1rem; line-height:1.8;">
+          <li>Ensemble of 100s of trees</li>
+          <li>Less overfitting via bagging</li>
+          <li>Feature importance scores</li>
+          <li>Slower, harder to interpret</li>
+        </ul>
+      </div>
+      <div class="card" style="border-top:3px solid #B45309;">
+        <h4 style="font-size:.85rem; font-weight:700; margin-bottom:.4rem;">Overfitting signal</h4>
+        <p style="font-size:.82rem; color:var(--muted);">Compare training vs test accuracy. A large gap (e.g. 95% train, 70% test) means the model memorised training data rather than generalising.</p>
+        <div style="margin-top:.75rem; display:flex; gap:.5rem; flex-wrap:wrap;">
+          <span class="badge r2" style="min-width:auto; padding:.4rem .75rem;"><span class="lbl">Train</span><span class="val" style="font-size:1.1rem;">86%</span></span>
+          <span class="badge mae" style="min-width:auto; padding:.4rem .75rem;"><span class="lbl">Test</span><span class="val" style="font-size:1.1rem;">84%</span></span>
+        </div>
+        <p style="font-size:.78rem; color:var(--muted); margin-top:.5rem;">Small gap here — model generalises well.</p>
+      </div>
+    </div>
+
+    <details class="code-block" style="margin-top:1rem;">
+      <summary><span class="arrow">▶</span> Python — Decision Tree &amp; Random Forest</summary>
+      <pre><code class="language-python">from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score
+
+# Decision Tree
+dt = DecisionTreeClassifier(max_depth=5, min_samples_leaf=10, random_state=42)
+dt.fit(X_train, y_train)
+print(f"DT Train: {accuracy_score(y_train, dt.predict(X_train)):.2%}")
+print(f"DT Test:  {accuracy_score(y_test, dt.predict(X_test)):.2%}")
+
+# Random Forest
+rf = RandomForestClassifier(n_estimators=100, max_depth=10, random_state=42)
+rf.fit(X_train, y_train)
+print(f"RF Train: {accuracy_score(y_train, rf.predict(X_train)):.2%}")
+print(f"RF Test:  {accuracy_score(y_test, rf.predict(X_test)):.2%}")
+
+# Feature importance
+import pandas as pd
+importances = pd.Series(rf.feature_importances_, index=X_train.columns)
+print(importances.sort_values(ascending=False))
+</code></pre>
+    </details>
+  </section>
+</main>
+
+<footer>
+  Built with D3.js · Dataset: Fisher Iris &amp; Synthetic · Hosted on GitHub Pages
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script src="js/iris-data.js"></script>
+<script src="js/supervised.js"></script>
+<script>
+(function(){
+  var nav = document.querySelector('nav');
+  window.addEventListener('scroll', function(){
+    nav.classList.toggle('scrolled', window.scrollY > 8);
+  }, {passive:true});
+  var btn = document.querySelector('.nav-hamburger');
+  var links = document.querySelector('.nav-links');
+  if(btn && links){
+    btn.addEventListener('click', function(){
+      btn.classList.toggle('open');
+      links.classList.toggle('open');
+    });
+    links.querySelectorAll('a').forEach(function(a){
+      a.addEventListener('click', function(){ btn.classList.remove('open'); links.classList.remove('open'); });
+    });
+  }
+})();
+</script>
+</body>
+</html>

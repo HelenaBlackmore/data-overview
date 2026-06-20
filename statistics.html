@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exploring Statistics — Data</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="index.html">Data</a>
+    <ul class="nav-links">
+      <li><a href="ml-fundamentals.html">ML Fundamentals</a></li>
+      <li><a href="explore.html">Explore Data</a></li>
+      <li><a href="statistics.html" class="active">Statistics</a></li>
+      <li><a href="preprocess.html">Data Prep</a></li>
+      <li><a href="regression.html">Regression</a></li>
+      <li><a href="classification.html">Classification</a></li>
+      <li><a href="supervised.html">Supervised ML</a></li>
+      <li><a href="unsupervised.html">Unsupervised ML</a></li>
+      <li><a href="deep-learning.html">Deep Learning</a></li>
+    </ul>
+    <button class="nav-hamburger" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<main>
+  <div class="page-header">
+    <p class="breadcrumb"><a href="index.html">Home</a> / Statistics</p>
+    <h1>Exploring Statistics</h1>
+    <p>Build intuition for the numbers that describe data — mean, median, variance, standard deviation, and outliers.</p>
+  </div>
+
+  <!-- ── CENTRAL TENDENCY ── -->
+  <section class="section">
+    <div class="section-title">Central Tendency — Mean, Median &amp; Mode</div>
+    <p class="section-desc">Three different ways to describe "the middle" of a dataset. They agree when data is symmetric, but diverge when there are skews or outliers.</p>
+    <div class="explainer" style="margin-bottom:1rem;">
+      <strong>Predict before you try:</strong> The default dataset has mean ≈ 4.8. If you click "Add outlier (25)", which statistic changes more — the mean or the median? Make your prediction, then try it.
+    </div>
+
+    <div class="card">
+      <div class="viz-grid">
+        <div>
+          <svg id="central-svg" class="chart-container" style="height:220px;"></svg>
+          <p class="hint" id="central-hint">💡 Click the number line to add values. Double-click a dot to remove it.</p>
+          <div style="margin-top:.75rem; display:flex; gap:.5rem; flex-wrap:wrap;">
+            <button class="btn btn-outline" id="central-reset">Reset</button>
+            <button class="btn btn-outline" id="central-add-outlier">Add outlier (25)</button>
+            <button class="btn btn-outline" id="central-symmetric">Symmetric data</button>
+            <button class="btn btn-outline" id="central-skewed">Skewed data</button>
+          </div>
+        </div>
+        <div>
+          <div style="display:grid; gap:.6rem;">
+            <div style="background:#EFF6FF; border:2px solid #93C5FD; border-radius:10px; padding:.85rem;">
+              <div style="font-size:.72rem; font-weight:700; color:#1D4ED8; text-transform:uppercase; letter-spacing:.05em;">Mean (average)</div>
+              <div id="stat-mean" style="font-size:1.8rem; font-weight:900; color:#1D4ED8; font-variant-numeric:tabular-nums;">—</div>
+              <div style="font-size:.75rem; color:#3B82F6; margin-top:.15rem;">Sum ÷ count</div>
+            </div>
+            <div style="background:#ECFDF5; border:2px solid #6EE7B7; border-radius:10px; padding:.85rem;">
+              <div style="font-size:.72rem; font-weight:700; color:#065F46; text-transform:uppercase; letter-spacing:.05em;">Median (middle)</div>
+              <div id="stat-median" style="font-size:1.8rem; font-weight:900; color:#065F46; font-variant-numeric:tabular-nums;">—</div>
+              <div style="font-size:.75rem; color:#10B981; margin-top:.15rem;">Middle value when sorted</div>
+            </div>
+            <div style="background:#F5F3FF; border:2px solid #C4B5FD; border-radius:10px; padding:.85rem;">
+              <div style="font-size:.72rem; font-weight:700; color:#6D28D9; text-transform:uppercase; letter-spacing:.05em;">Mode (most common)</div>
+              <div id="stat-mode" style="font-size:1.8rem; font-weight:900; color:#6D28D9; font-variant-numeric:tabular-nums;">—</div>
+              <div style="font-size:.75rem; color:#8B5CF6; margin-top:.15rem;">Most frequent value</div>
+            </div>
+          </div>
+          <div id="central-insight" class="explainer" style="margin-top:.75rem; font-size:.82rem;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem; margin-top:1rem;">
+      <div class="card">
+        <h4 style="font-size:.85rem; font-weight:700; margin-bottom:.3rem;">When to use Mean</h4>
+        <p style="font-size:.82rem; color:var(--muted);">Symmetric distributions with no extreme outliers. E.g. heights, test scores in a normal class.</p>
+        <div class="warn-box" style="margin-top:.5rem; font-size:.78rem;">Sensitive to outliers — one extreme value pulls the mean significantly.</div>
+      </div>
+      <div class="card">
+        <h4 style="font-size:.85rem; font-weight:700; margin-bottom:.3rem;">When to use Median</h4>
+        <p style="font-size:.82rem; color:var(--muted);">Skewed data or when outliers exist. E.g. house prices, income — a few millionaires make the mean misleading.</p>
+      </div>
+      <div class="card">
+        <h4 style="font-size:.85rem; font-weight:700; margin-bottom:.3rem;">When to use Mode</h4>
+        <p style="font-size:.82rem; color:var(--muted);">Categorical data or when you want the most popular value. E.g. most common shoe size, peak hour of website traffic.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── VARIANCE & STD DEV ── -->
+  <section class="section">
+    <div class="section-title">Variance &amp; Standard Deviation — Measuring Spread</div>
+    <p class="section-desc">Two datasets can have the same mean but very different spreads. Variance and standard deviation quantify how far values typically stray from the mean.</p>
+    <div class="warn-box" style="margin-bottom:1rem;">
+      <strong>Why this matters in practice:</strong> Finance uses std dev to measure investment risk (volatility). Manufacturing uses it for quality control — a low std dev means parts are consistently sized. ML uses it to scale features so no single measurement dominates.
+    </div>
+
+    <div class="card">
+      <div class="viz-grid">
+        <div>
+          <svg id="spread-svg" class="chart-container" style="height:260px;"></svg>
+          <p class="hint">💡 Drag the slider to change how spread out the data is. Watch how variance and standard deviation change.</p>
+        </div>
+        <div>
+          <div class="slider-wrap">
+            <label>Spread (std dev) <span id="spread-val">3.0</span></label>
+            <input type="range" id="spread-slider" min="0.5" max="8" value="3" step="0.5">
+          </div>
+          <div style="margin-top:1rem; display:grid; gap:.6rem;">
+            <div style="background:#EFF6FF; border:2px solid #93C5FD; border-radius:10px; padding:.75rem;">
+              <div style="font-size:.72rem; font-weight:700; color:#1D4ED8; text-transform:uppercase; letter-spacing:.05em;">Variance (σ²)</div>
+              <div id="stat-variance" style="font-size:1.8rem; font-weight:900; color:#1D4ED8;">—</div>
+              <div class="formula" style="margin:.35rem 0 0;">σ² = Σ(xᵢ – x̄)² / n</div>
+            </div>
+            <div style="background:#FDF2F8; border:2px solid #F9A8D4; border-radius:10px; padding:.75rem;">
+              <div style="font-size:.72rem; font-weight:700; color:#9D174D; text-transform:uppercase; letter-spacing:.05em;">Std Deviation (σ)</div>
+              <div id="stat-stddev" style="font-size:1.8rem; font-weight:900; color:#9D174D;">—</div>
+              <div class="formula" style="margin:.35rem 0 0;">σ = √variance</div>
+            </div>
+          </div>
+          <div class="explainer" style="margin-top:.75rem; font-size:.82rem;">
+            <strong>Why √variance?</strong> Variance squares the differences (so units are cm² for height data). Taking the square root gives std dev in the <em>original</em> units — much easier to interpret.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sigma bands explainer -->
+    <div class="card" style="margin-top:1rem;">
+      <h3 style="font-size:1rem; font-weight:700; margin-bottom:.5rem;">The 68-95-99.7 Rule (Normal Distribution)</h3>
+      <p style="font-size:.85rem; color:var(--muted); margin-bottom:1rem;">For normally distributed data, a fixed proportion of values always fall within 1, 2, and 3 standard deviations of the mean.</p>
+      <svg id="sigma-svg" class="chart-container" style="height:200px;"></svg>
+    </div>
+
+    <!-- Real Iris example -->
+    <div class="card" style="margin-top:1rem;">
+      <h3 style="font-size:1rem; font-weight:700; margin-bottom:.75rem;">Real data: Iris petal lengths</h3>
+      <svg id="iris-spread-svg" class="chart-container" style="height:180px;"></svg>
+      <div id="iris-spread-stats" style="display:flex; gap:1rem; flex-wrap:wrap; margin-top:.75rem; font-size:.84rem;"></div>
+    </div>
+  </section>
+
+  <!-- ── OUTLIERS ── -->
+  <section class="section">
+    <div class="section-title">Outliers — IQR &amp; Z-Score Methods</div>
+    <p class="section-desc">An outlier is a value that sits far from the rest. Two common detection methods: the <strong>IQR (interquartile range)</strong> method uses the box plot fences, while the <strong>Z-score</strong> method measures how many standard deviations a point is from the mean.</p>
+    <div class="warn-box" style="margin-bottom:1rem;">
+      <strong>Why this matters in practice:</strong> A single bad sensor reading can corrupt an entire model. Before any ML pipeline, outlier detection is a critical data cleaning step. The IQR method is preferred when you don't know the distribution; Z-score is preferred for roughly normal data.
+    </div>
+    <div class="explainer" style="margin-bottom:1rem;">
+      <strong>Predict before you try:</strong> The dataset below has some injected outliers. Switch to Z-score with threshold=3, then lower the threshold to 2. How many more points get flagged? Does that feel like the right call?
+    </div>
+
+    <div class="card">
+      <div class="viz-grid">
+        <div>
+          <div class="toggle-group" style="margin-bottom:.75rem;">
+            <button class="toggle-btn active" id="out-btn-iqr">IQR method</button>
+            <button class="toggle-btn" id="out-btn-zscore">Z-score method</button>
+          </div>
+          <svg id="outlier-svg" class="chart-container" style="height:300px;"></svg>
+          <p class="hint" id="outlier-hint"></p>
+        </div>
+        <div>
+          <div id="iqr-controls">
+            <div style="font-size:.82rem; color:var(--muted); margin-bottom:.75rem;">The IQR fence multiplier controls how wide the "acceptable" range is. Standard is 1.5.</div>
+            <div class="slider-wrap">
+              <label>IQR multiplier <span id="iqr-mult-val">1.5</span></label>
+              <input type="range" id="iqr-mult" min="0.5" max="3" value="1.5" step="0.25">
+            </div>
+          </div>
+          <div id="zscore-controls" style="display:none;">
+            <div style="font-size:.82rem; color:var(--muted); margin-bottom:.75rem;">Points with |z| above the threshold are flagged as outliers. Standard is z=3.</div>
+            <div class="slider-wrap">
+              <label>Z-score threshold <span id="zscore-thresh-val">3.0</span></label>
+              <input type="range" id="zscore-thresh" min="1" max="4" value="3" step="0.5">
+            </div>
+          </div>
+          <div id="outlier-stats" style="margin-top:1rem; padding:1rem; background:var(--bg); border-radius:10px; font-size:.84rem;"></div>
+          <div class="explainer" style="margin-top:.75rem; font-size:.82rem;" id="outlier-explain"></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1rem; margin-top:1rem;">
+      <div class="card" style="border-top:3px solid #4F46E5;">
+        <h4 style="font-size:.85rem; font-weight:700; margin-bottom:.4rem;">IQR Method</h4>
+        <div class="formula">Q1 = 25th percentile
+Q3 = 75th percentile
+IQR = Q3 – Q1
+Lower = Q1 – 1.5×IQR
+Upper = Q3 + 1.5×IQR</div>
+        <p style="font-size:.8rem; color:var(--muted); margin-top:.5rem;">Robust to extreme values. Works well for any distribution.</p>
+      </div>
+      <div class="card" style="border-top:3px solid #DB2777;">
+        <h4 style="font-size:.85rem; font-weight:700; margin-bottom:.4rem;">Z-Score Method</h4>
+        <div class="formula">z = (x – mean) / std dev
+Outlier if |z| > 3</div>
+        <p style="font-size:.8rem; color:var(--muted); margin-top:.5rem;">Assumes roughly normal distribution. Sensitive to existing outliers (which inflate std dev).</p>
+      </div>
+      <div class="card" style="border-top:3px solid #B45309;">
+        <h4 style="font-size:.85rem; font-weight:700; margin-bottom:.4rem;">What to do with outliers</h4>
+        <ul style="font-size:.8rem; color:var(--muted); padding-left:1.1rem; line-height:1.9;">
+          <li><strong style="color:var(--text);">Investigate first</strong> — is it a data error?</li>
+          <li><strong style="color:var(--text);">Remove</strong> if it's a genuine error</li>
+          <li><strong style="color:var(--text);">Cap/floor</strong> (winsorisation)</li>
+          <li><strong style="color:var(--text);">Keep</strong> if it's a real rare event</li>
+        </ul>
+      </div>
+    </div>
+
+    <details class="code-block" style="margin-top:1rem;">
+      <summary><span class="arrow">▶</span> Python — Outlier detection</summary>
+      <pre><code class="language-python">import numpy as np
+import pandas as pd
+
+data = df['petal_length']
+
+# IQR method
+Q1, Q3 = data.quantile(0.25), data.quantile(0.75)
+IQR = Q3 - Q1
+lower, upper = Q1 - 1.5 * IQR, Q3 + 1.5 * IQR
+outliers_iqr = data[(data < lower) | (data > upper)]
+print(f"IQR outliers: {len(outliers_iqr)} — lower={lower:.2f}, upper={upper:.2f}")
+
+# Z-score method
+z_scores = (data - data.mean()) / data.std()
+outliers_z = data[z_scores.abs() > 3]
+print(f"Z-score outliers (|z|>3): {len(outliers_z)}")
+
+# Summary statistics
+print(data.describe())
+print(f"Variance:          {data.var():.4f}")
+print(f"Std Deviation:     {data.std():.4f}")
+</code></pre>
+    </details>
+  </section>
+
+  <!-- ── IRIS STATS TABLE ── -->
+  <section class="section">
+    <div class="section-title">Iris Dataset — Summary Statistics</div>
+    <p class="section-desc">All four Iris features side by side. Notice how petal measurements have a much higher standard deviation — they vary a lot across species.</p>
+    <div class="card">
+      <table class="stats-table">
+        <thead>
+          <tr>
+            <th class="feat-hdr">Feature</th>
+            <th>Min</th><th>Max</th><th>Mean</th><th>Median</th><th>Std Dev</th><th>Variance</th>
+          </tr>
+        </thead>
+        <tbody id="iris-stats-body"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Built with D3.js · Dataset: Fisher Iris (UCI ML Repository) · Hosted on GitHub Pages
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script src="js/iris-data.js"></script>
+<script src="js/statistics.js"></script>
+<script>
+(function(){
+  var nav = document.querySelector('nav');
+  window.addEventListener('scroll', function(){
+    nav.classList.toggle('scrolled', window.scrollY > 8);
+  }, {passive:true});
+  var btn = document.querySelector('.nav-hamburger');
+  var links = document.querySelector('.nav-links');
+  if(btn && links){
+    btn.addEventListener('click', function(){
+      btn.classList.toggle('open');
+      links.classList.toggle('open');
+    });
+    links.querySelectorAll('a').forEach(function(a){
+      a.addEventListener('click', function(){ btn.classList.remove('open'); links.classList.remove('open'); });
+    });
+  }
+})();
+</script>
+</body>
+</html>

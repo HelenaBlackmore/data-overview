@@ -14,10 +14,15 @@
     <ul class="nav-links">
       <li><a href="ml-fundamentals.html">ML Fundamentals</a></li>
       <li><a href="explore.html">Explore Data</a></li>
+      <li><a href="statistics.html">Statistics</a></li>
       <li><a href="preprocess.html">Data Prep</a></li>
       <li><a href="regression.html">Regression</a></li>
       <li><a href="classification.html">Classification</a></li>
+      <li><a href="supervised.html">Supervised ML</a></li>
+      <li><a href="unsupervised.html">Unsupervised ML</a></li>
+      <li><a href="deep-learning.html">Deep Learning</a></li>
     </ul>
+    <button class="nav-hamburger" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
   </div>
 </nav>
 
@@ -30,7 +35,7 @@
     </p>
   </section>
 
-  <div class="nav-cards" style="max-width:960px;">
+  <div class="nav-cards" style="max-width:960px; grid-template-columns: repeat(auto-fit, minmax(260px,1fr));">
     <a class="nav-card" href="ml-fundamentals.html">
       <span class="icon">🧠</span>
       <h2>ML Fundamentals</h2>
@@ -90,19 +95,60 @@
         <span class="tag teal">ROC / AUC</span>
       </div>
     </a>
+
+    <a class="nav-card" href="statistics.html">
+      <span class="icon">📊</span>
+      <h2>Exploring Statistics</h2>
+      <p>Build intuition for mean, median, variance, standard deviation, and outlier detection — interactively.</p>
+      <div class="tag-row">
+        <span class="tag blue">Mean / Median</span>
+        <span class="tag purple">Std Dev</span>
+        <span class="tag amber">Outliers</span>
+        <span class="tag green">IQR</span>
+      </div>
+    </a>
+
+    <a class="nav-card" href="supervised.html">
+      <span class="icon">🏷️</span>
+      <h2>Supervised Learning</h2>
+      <p>Learn from labelled data. Interactive demos for linear regression, logistic regression, decision trees, and random forests.</p>
+      <div class="tag-row">
+        <span class="tag blue">Linear Reg</span>
+        <span class="tag pink">Logistic Reg</span>
+        <span class="tag purple">Decision Tree</span>
+        <span class="tag green">Random Forest</span>
+      </div>
+    </a>
+
+    <a class="nav-card" href="unsupervised.html">
+      <span class="icon">🔍</span>
+      <h2>Unsupervised Learning</h2>
+      <p>Find patterns without labels. K-Means clustering, DBSCAN outlier detection, and PCA dimensionality reduction on Iris data.</p>
+      <div class="tag-row">
+        <span class="tag blue">K-Means</span>
+        <span class="tag amber">DBSCAN</span>
+        <span class="tag teal">PCA</span>
+        <span class="tag green">Elbow Method</span>
+      </div>
+    </a>
+
+    <a class="nav-card" href="deep-learning.html">
+      <span class="icon">🧠</span>
+      <h2>Deep Learning</h2>
+      <p>Neural networks explained from scratch — neurons, layers, activation functions, backpropagation, and key architectures like CNNs, RNNs, and Transformers.</p>
+      <div class="tag-row">
+        <span class="tag purple">Neural Networks</span>
+        <span class="tag pink">Backprop</span>
+        <span class="tag blue">CNNs</span>
+        <span class="tag teal">Transformers</span>
+      </div>
+    </a>
   </div>
 
-  <div style="max-width:680px; margin: 2.5rem auto 0;">
-    <div class="card">
-      <h2 style="font-size:1.05rem; font-weight:700; margin-bottom:.65rem;">How to use this guide</h2>
-      <ol style="padding-left:1.25rem; color:var(--muted); font-size:.9rem; line-height:1.8;">
-        <li><strong style="color:var(--text);">Start with Explore Data</strong> to understand the Iris dataset you'll see throughout.</li>
-        <li><strong style="color:var(--text);">Data Prep</strong> — see how cleaning and feature engineering affects the data before modelling.</li>
-        <li><strong style="color:var(--text);">Try Regression Metrics</strong> — drag data points and watch MAE, MSE, RMSE, and R² update live.</li>
-        <li><strong style="color:var(--text);">Try Classification Metrics</strong> — adjust the confusion matrix and move a threshold along the ROC curve.</li>
-        <li>Each page has a <strong style="color:var(--text);">Python code block</strong> showing how to compute the same metrics with scikit-learn.</li>
-      </ol>
-    </div>
+  <div style="max-width:960px; margin: 3rem auto 0;">
+    <h2 style="font-size:1.1rem; font-weight:700; text-align:center; margin-bottom:.4rem;">Suggested learning path</h2>
+    <p style="text-align:center; color:var(--muted); font-size:.88rem; margin-bottom:1.5rem;">Each page builds on the last. Start at step 1 and work through — or jump to whatever you need.</p>
+    <div id="learning-path" style="display:flex; flex-wrap:wrap; gap:0; justify-content:center; align-items:stretch;"></div>
   </div>
 </main>
 
@@ -110,5 +156,61 @@
   Built with D3.js · Dataset: Fisher Iris (UCI ML Repository) · Hosted on GitHub Pages
 </footer>
 
+<script>
+(function () {
+  const steps = [
+    { num: 1, icon: '📊', label: 'Statistics',      href: 'statistics.html',      color: '#2563EB', desc: 'Mean, median, std dev, outliers' },
+    { num: 2, icon: '🌸', label: 'Explore Data',    href: 'explore.html',         color: '#059669', desc: 'Know your dataset inside out' },
+    { num: 3, icon: '🧹', label: 'Data Prep',       href: 'preprocess.html',      color: '#B45309', desc: 'Clean before you model' },
+    { num: 4, icon: '🧠', label: 'ML Fundamentals', href: 'ml-fundamentals.html', color: '#7C3AED', desc: 'Bias, variance, cross-validation' },
+    { num: 5, icon: '🏷️', label: 'Supervised ML',   href: 'supervised.html',      color: '#4F46E5', desc: 'Regression & classification' },
+    { num: 6, icon: '📈', label: 'Regression',      href: 'regression.html',      color: '#0891B2', desc: 'MAE, RMSE, R²' },
+    { num: 7, icon: '🎯', label: 'Classification',  href: 'classification.html',  color: '#DB2777', desc: 'Accuracy, F1, ROC/AUC' },
+    { num: 8, icon: '🔍', label: 'Unsupervised',    href: 'unsupervised.html',    color: '#065F46', desc: 'K-Means, DBSCAN, PCA' },
+    { num: 9, icon: '🧠', label: 'Deep Learning',  href: 'deep-learning.html',   color: '#7C3AED', desc: 'Neural nets, CNNs, Transformers' },
+  ];
+
+  const container = document.getElementById('learning-path');
+  steps.forEach((s, i) => {
+    const card = document.createElement('a');
+    card.href = s.href;
+    card.style.cssText = `display:flex;flex-direction:column;align-items:center;text-decoration:none;padding:.9rem .6rem;min-width:100px;flex:1;border-top:3px solid ${s.color};background:white;border-bottom:1px solid #E2E8F0;border-left:1px solid #E2E8F0;transition:all .15s;`;
+    card.innerHTML = `
+      <span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:${s.color};color:white;font-size:.7rem;font-weight:800;margin-bottom:.4rem;">${s.num}</span>
+      <span style="font-size:1.2rem;margin-bottom:.3rem;">${s.icon}</span>
+      <span style="font-size:.78rem;font-weight:700;color:#0F172A;text-align:center;line-height:1.2;margin-bottom:.2rem;">${s.label}</span>
+      <span style="font-size:.7rem;color:#64748B;text-align:center;line-height:1.3;">${s.desc}</span>`;
+    if (i === steps.length - 1) card.style.borderRight = '1px solid #E2E8F0';
+    card.addEventListener('mouseenter', () => { card.style.background = `${s.color}10`; card.style.transform = 'translateY(-2px)'; });
+    card.addEventListener('mouseleave', () => { card.style.background = 'white'; card.style.transform = ''; });
+    container.appendChild(card);
+    if (i < steps.length - 1) {
+      const arrow = document.createElement('div');
+      arrow.style.cssText = 'display:flex;align-items:center;color:#CBD5E1;font-size:1.1rem;flex-shrink:0;';
+      arrow.textContent = '›';
+      container.appendChild(arrow);
+    }
+  });
+})();
+</script>
+<script>
+(function(){
+  var nav = document.querySelector('nav');
+  window.addEventListener('scroll', function(){
+    nav.classList.toggle('scrolled', window.scrollY > 8);
+  }, {passive:true});
+  var btn = document.querySelector('.nav-hamburger');
+  var links = document.querySelector('.nav-links');
+  if(btn && links){
+    btn.addEventListener('click', function(){
+      btn.classList.toggle('open');
+      links.classList.toggle('open');
+    });
+    links.querySelectorAll('a').forEach(function(a){
+      a.addEventListener('click', function(){ btn.classList.remove('open'); links.classList.remove('open'); });
+    });
+  }
+})();
+</script>
 </body>
 </html>

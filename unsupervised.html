@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unsupervised Learning — Data</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="index.html">Data</a>
+    <ul class="nav-links">
+      <li><a href="ml-fundamentals.html">ML Fundamentals</a></li>
+      <li><a href="explore.html">Explore Data</a></li>
+      <li><a href="statistics.html">Statistics</a></li>
+      <li><a href="preprocess.html">Data Prep</a></li>
+      <li><a href="regression.html">Regression</a></li>
+      <li><a href="classification.html">Classification</a></li>
+      <li><a href="supervised.html">Supervised ML</a></li>
+      <li><a href="unsupervised.html" class="active">Unsupervised ML</a></li>
+    </ul>
+    <button class="nav-hamburger" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<main>
+  <div class="page-header">
+    <p class="breadcrumb"><a href="index.html">Home</a> / Unsupervised Learning</p>
+    <h1>Unsupervised Machine Learning</h1>
+    <p>Find hidden patterns and structure in data — without any labels telling you the answers.</p>
+  </div>
+
+  <!-- ── CONCEPT ── -->
+  <section class="section">
+    <div class="section-title">Supervised vs Unsupervised</div>
+    <p class="section-desc">The key difference is whether your training data comes with answers.</p>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1rem;">
+      <div class="card" style="border-top:3px solid #4F46E5;">
+        <div style="font-size:1.4rem; margin-bottom:.4rem;">🏷️ Supervised</div>
+        <p style="font-size:.85rem; color:var(--muted);">Data comes with labels. You train the model to predict those labels for new data. Examples: spam detection, house price prediction.</p>
+      </div>
+      <div class="card" style="border-top:3px solid #059669;">
+        <div style="font-size:1.4rem; margin-bottom:.4rem;">🔍 Unsupervised</div>
+        <p style="font-size:.85rem; color:var(--muted);">No labels. The algorithm finds structure on its own — grouping similar data points or reducing dimensions. Examples: customer segmentation, anomaly detection.</p>
+      </div>
+      <div class="card" style="border-top:3px solid #B45309;">
+        <div style="font-size:1.4rem; margin-bottom:.4rem;">🌸 The Iris trick</div>
+        <p style="font-size:.85rem; color:var(--muted);">On this page we <em>pretend</em> we don't know the species labels — then compare what the algorithms discovered against the truth.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── K-MEANS ── -->
+  <section class="section">
+    <div class="section-title">K-Means Clustering</div>
+    <p class="section-desc">K-Means partitions data into <em>k</em> groups by repeatedly assigning each point to its nearest centroid (★), then moving the centroids to the mean of their group. Drag the slider to change k and watch the clusters update.</p>
+    <div class="warn-box" style="margin-bottom:1rem;">
+      <strong>Why this matters in practice:</strong> Customer segmentation — grouping shoppers by purchase behaviour without any labels, so marketing teams can target each group differently. Also used in image compression and document grouping.
+    </div>
+
+    <div class="card">
+      <div class="viz-grid">
+        <div>
+          <div style="display:flex; gap:.75rem; flex-wrap:wrap; margin-bottom:.75rem;" id="km-legend"></div>
+          <svg id="km-svg" class="chart-container" style="height:340px;"></svg>
+          <p class="hint" id="km-hint"></p>
+        </div>
+        <div>
+          <div style="margin-bottom:1rem;">
+            <div style="font-size:.72rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.45rem;">Try a scenario</div>
+            <div style="display:flex; gap:.4rem; flex-wrap:wrap;">
+              <button class="btn btn-outline" id="km-scene-1">k=1 — too few</button>
+              <button class="btn btn-outline" id="km-scene-3">k=3 — good fit</button>
+              <button class="btn btn-outline" id="km-scene-8">k=8 — too many</button>
+            </div>
+          </div>
+          <div class="slider-wrap">
+            <label>Number of clusters (k) <span id="k-val">3</span></label>
+            <input type="range" id="k-slider" min="1" max="8" value="3" step="1">
+          </div>
+          <div class="toggle-group" style="margin-top:1rem;">
+            <button class="toggle-btn active" id="btn-clusters">Clusters</button>
+            <button class="toggle-btn" id="btn-species">True species</button>
+          </div>
+          <div style="margin-top:1.25rem; padding:1rem; background:var(--bg); border-radius:10px;">
+            <div style="font-size:.75rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.6rem;">Cluster sizes</div>
+            <div id="km-sizes" style="font-size:.85rem;"></div>
+          </div>
+          <div class="explainer" style="margin-top:1rem;">
+            <strong>Why does k=3 make sense?</strong> The Iris dataset has 3 species (50 each). K-Means at k=3 nearly perfectly separates setosa, but struggles to split versicolor and virginica which overlap.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Elbow method -->
+    <div class="card" style="margin-top:1rem;">
+      <h3 style="font-size:1rem; font-weight:700; margin-bottom:.4rem;">Elbow Method — choosing k</h3>
+      <p style="font-size:.85rem; color:var(--muted); margin-bottom:1rem;">Plot inertia (total within-cluster variance) for each k. The "elbow" — where the curve bends — suggests a good k. The gain from adding more clusters diminishes rapidly after that point.</p>
+      <svg id="elbow-svg" class="chart-container" style="height:220px;"></svg>
+    </div>
+
+    <!-- Step-by-step walkthrough -->
+    <div class="card" style="margin-top:1rem;">
+      <h3 style="font-size:1rem; font-weight:700; margin-bottom:.3rem;">Algorithm Walkthrough — one step at a time</h3>
+      <p style="font-size:.85rem; color:var(--muted); margin-bottom:1rem;">K-Means alternates between two steps until nothing changes. <strong>Assign:</strong> each point goes to the nearest centroid ★. <strong>Update:</strong> each centroid moves to the mean of its cluster. Step through to see it happen.</p>
+      <div style="display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; margin-bottom:1rem;">
+        <button class="btn btn-outline" id="km-step-reset">↺ Reset</button>
+        <button class="btn btn-outline" id="km-step-next">Next Step →</button>
+        <button class="btn btn-outline" id="km-step-run">Run All</button>
+        <div id="km-step-badge" style="display:inline-flex;align-items:center;gap:.4rem;background:var(--accent-bg);color:var(--accent-dark);border-radius:20px;padding:.2rem .8rem;font-size:.8rem;font-weight:700;"></div>
+      </div>
+      <svg id="km-step-svg" class="chart-container" style="height:300px;"></svg>
+      <div id="km-step-desc" class="explainer" style="margin-top:.75rem; font-size:.84rem;"></div>
+    </div>
+
+    <details class="code-block" style="margin-top:1rem;">
+      <summary><span class="arrow">▶</span> Python — K-Means with scikit-learn</summary>
+      <pre><code class="language-python">from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler
+import pandas as pd
+
+# Scale first — K-Means uses distance, so scale matters
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# Fit with k=3
+kmeans = KMeans(n_clusters=3, random_state=42, n_init=10)
+labels = kmeans.fit_predict(X_scaled)
+print("Cluster sizes:", dict(zip(*np.unique(labels, return_counts=True))))
+
+# Elbow method
+inertias = []
+for k in range(1, 11):
+    km = KMeans(n_clusters=k, random_state=42, n_init=10)
+    inertias.append(km.fit(X_scaled).inertia_)
+
+# Compare clusters to true labels
+comparison = pd.crosstab(labels, y, rownames=['Cluster'], colnames=['True species'])
+print(comparison)
+</code></pre>
+    </details>
+  </section>
+
+  <!-- ── DBSCAN ── -->
+  <section class="section">
+    <div class="section-title">DBSCAN — Density-Based Clustering</div>
+    <p class="section-desc">DBSCAN doesn't need you to specify k. It finds densely packed regions and marks isolated points as <strong>noise</strong> (shown as red ×). Two parameters control its behaviour — experiment below.</p>
+    <div class="warn-box" style="margin-bottom:1rem;">
+      <strong>Why this matters in practice:</strong> Fraud detection and network intrusion — real fraud events are sparse, isolated points in a sea of normal transactions. DBSCAN flags them as noise rather than forcing them into a cluster.
+    </div>
+
+    <div class="card">
+      <div class="viz-grid">
+        <div>
+          <svg id="dbscan-svg" class="chart-container" style="height:340px;"></svg>
+        </div>
+        <div>
+          <div style="margin-bottom:1rem;">
+            <div style="font-size:.72rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.45rem;">Try a scenario</div>
+            <div style="display:flex; gap:.4rem; flex-wrap:wrap;">
+              <button class="btn btn-outline" id="db-scene-noise">All noise</button>
+              <button class="btn btn-outline" id="db-scene-good">Good split</button>
+              <button class="btn btn-outline" id="db-scene-blob">One blob</button>
+            </div>
+          </div>
+          <div class="slider-wrap">
+            <label>ε (eps) — neighbourhood radius <span id="eps-val">0.50</span></label>
+            <input type="range" id="eps-slider" min="0.2" max="1.5" value="0.5" step="0.05">
+          </div>
+          <div class="slider-wrap">
+            <label>min_samples — core point threshold <span id="minsamp-val">5</span></label>
+            <input type="range" id="minsamp-slider" min="2" max="15" value="5" step="1">
+          </div>
+          <div style="margin-top:1.25rem; padding:1rem; background:var(--bg); border-radius:10px; font-size:.85rem;">
+            <div id="dbscan-stats"></div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:.6rem; margin-top:1rem;">
+            <div class="card" style="border-color:#EF4444; padding:.85rem;">
+              <div style="font-size:.75rem; font-weight:700; color:#EF4444; margin-bottom:.2rem;">HIGH eps</div>
+              <p style="font-size:.78rem; color:var(--muted);">Expands neighbourhoods — fewer, bigger clusters, less noise.</p>
+            </div>
+            <div class="card" style="border-color:#4F46E5; padding:.85rem;">
+              <div style="font-size:.75rem; font-weight:700; color:#4F46E5; margin-bottom:.2rem;">HIGH min_samples</div>
+              <p style="font-size:.78rem; color:var(--muted);">Stricter core points — more noise, fewer clusters.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <details class="code-block" style="margin-top:1rem;">
+      <summary><span class="arrow">▶</span> Python — DBSCAN with scikit-learn</summary>
+      <pre><code class="language-python">from sklearn.cluster import DBSCAN
+
+dbscan = DBSCAN(eps=0.5, min_samples=5)
+labels = dbscan.fit_predict(X_scaled)
+
+n_clusters = len(set(labels)) - (1 if -1 in labels else 0)
+n_noise    = (labels == -1).sum()
+
+print(f"Clusters: {n_clusters}, Noise points: {n_noise} ({n_noise/len(labels)*100:.1f}%)")
+
+# Parameter grid experiment
+configs = [(0.3, 5), (0.5, 5), (0.8, 5), (0.5, 10)]
+for eps, min_s in configs:
+    lbl = DBSCAN(eps=eps, min_samples=min_s).fit_predict(X_scaled)
+    nc  = len(set(lbl)) - (1 if -1 in lbl else 0)
+    nn  = (lbl == -1).sum()
+    print(f"eps={eps}, min_samples={min_s} → {nc} clusters, {nn} noise")
+</code></pre>
+    </details>
+  </section>
+
+  <!-- ── PCA ── -->
+  <section class="section">
+    <div class="section-title">PCA — Principal Component Analysis</div>
+    <p class="section-desc">PCA finds new axes (principal components) that capture the maximum variance. Here we compress all 4 Iris features down to 2 dimensions so we can plot the data — while keeping as much information as possible.</p>
+    <div class="warn-box" style="margin-bottom:1rem;">
+      <strong>Why this matters in practice:</strong> Visualising high-dimensional data (gene expression, sensor arrays, word embeddings) and speeding up downstream models. If 96% of variance fits in 2D, you can often cluster or classify just as well with much less data.
+    </div>
+
+    <div class="card">
+      <div class="viz-grid">
+        <div>
+          <div class="toggle-group" style="margin-bottom:.75rem;">
+            <button class="toggle-btn active" id="pca-btn-species">True species</button>
+            <button class="toggle-btn" id="pca-btn-blank">No labels</button>
+          </div>
+          <svg id="pca-svg" class="chart-container" style="height:340px;"></svg>
+          <p class="hint">💡 Even without labels, the structure is visible — PCA "compressed" the 4D data while preserving the groupings.</p>
+        </div>
+        <div>
+          <div style="padding:1rem; background:var(--bg); border-radius:10px; margin-bottom:1rem;">
+            <div style="font-size:.75rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.75rem;">Explained Variance</div>
+            <svg id="var-svg" style="width:100%; height:100px;"></svg>
+          </div>
+          <div class="explainer">
+            <strong>PC1 explains ~73%</strong> of variance — almost entirely petal size. <strong>PC2 explains ~23%</strong> — mainly sepal width contrast. Together they retain ~96% of all information.
+          </div>
+          <div style="margin-top:1rem;">
+            <table style="width:100%; font-size:.82rem; border-collapse:collapse;">
+              <thead>
+                <tr>
+                  <th style="text-align:left; padding:.35rem .5rem; color:var(--muted); font-size:.75rem; border-bottom:2px solid var(--border);">Component</th>
+                  <th style="text-align:right; padding:.35rem .5rem; color:var(--muted); font-size:.75rem; border-bottom:2px solid var(--border);">Variance %</th>
+                  <th style="text-align:right; padding:.35rem .5rem; color:var(--muted); font-size:.75rem; border-bottom:2px solid var(--border);">Cumulative</th>
+                </tr>
+              </thead>
+              <tbody id="pca-var-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <details class="code-block" style="margin-top:1rem;">
+      <summary><span class="arrow">▶</span> Python — PCA with scikit-learn</summary>
+      <pre><code class="language-python">from sklearn.decomposition import PCA
+from sklearn.preprocessing import StandardScaler
+
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)   # mean=0, std=1 for each feature
+
+pca = PCA(n_components=2)
+X_pca = pca.fit_transform(X_scaled)
+
+print(f"Original shape: {X_scaled.shape}  →  PCA shape: {X_pca.shape}")
+for i, r in enumerate(pca.explained_variance_ratio_):
+    print(f"  PC{i+1}: {r*100:.1f}% variance explained")
+print(f"  Total retained: {pca.explained_variance_ratio_.sum()*100:.1f}%")
+
+# Compare K-Means on raw vs PCA features
+from sklearn.metrics import silhouette_score
+labels_raw = KMeans(3, random_state=42, n_init=10).fit_predict(X_scaled)
+labels_pca = KMeans(3, random_state=42, n_init=10).fit_predict(X_pca)
+
+print(f"Silhouette (raw 4D):  {silhouette_score(X_scaled, labels_raw):.3f}")
+print(f"Silhouette (PCA 2D):  {silhouette_score(X_pca, labels_pca):.3f}")
+</code></pre>
+    </details>
+  </section>
+
+  <!-- ── SUMMARY ── -->
+  <section class="section">
+    <div class="section-title">Algorithm comparison</div>
+    <div class="card">
+      <table style="width:100%; border-collapse:collapse; font-size:.85rem;">
+        <thead>
+          <tr style="border-bottom:2px solid var(--border);">
+            <th style="text-align:left; padding:.6rem .75rem; color:var(--muted); font-size:.75rem; text-transform:uppercase; letter-spacing:.04em;">Algorithm</th>
+            <th style="text-align:center; padding:.6rem .75rem; color:var(--muted); font-size:.75rem; text-transform:uppercase; letter-spacing:.04em;">Needs k?</th>
+            <th style="text-align:center; padding:.6rem .75rem; color:var(--muted); font-size:.75rem; text-transform:uppercase; letter-spacing:.04em;">Finds outliers?</th>
+            <th style="text-align:left; padding:.6rem .75rem; color:var(--muted); font-size:.75rem; text-transform:uppercase; letter-spacing:.04em;">Best for</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:.6rem .75rem; font-weight:700;">K-Means</td>
+            <td style="text-align:center; padding:.6rem .75rem; color:#B45309;">Yes</td>
+            <td style="text-align:center; padding:.6rem .75rem; color:#991B1B;">No</td>
+            <td style="padding:.6rem .75rem; color:var(--muted);">Compact, spherical clusters when k is known</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:.6rem .75rem; font-weight:700;">DBSCAN</td>
+            <td style="text-align:center; padding:.6rem .75rem; color:#059669;">No</td>
+            <td style="text-align:center; padding:.6rem .75rem; color:#059669;">Yes</td>
+            <td style="padding:.6rem .75rem; color:var(--muted);">Arbitrary shapes, anomaly detection</td>
+          </tr>
+          <tr>
+            <td style="padding:.6rem .75rem; font-weight:700;">PCA</td>
+            <td style="text-align:center; padding:.6rem .75rem; color:var(--muted);">—</td>
+            <td style="text-align:center; padding:.6rem .75rem; color:var(--muted);">—</td>
+            <td style="padding:.6rem .75rem; color:var(--muted);">Dimensionality reduction, visualisation, preprocessing</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Built with D3.js · Dataset: Fisher Iris (UCI ML Repository) · Hosted on GitHub Pages
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script src="js/iris-data.js"></script>
+<script src="js/unsupervised.js"></script>
+<script>
+(function(){
+  var nav = document.querySelector('nav');
+  window.addEventListener('scroll', function(){
+    nav.classList.toggle('scrolled', window.scrollY > 8);
+  }, {passive:true});
+  var btn = document.querySelector('.nav-hamburger');
+  var links = document.querySelector('.nav-links');
+  if(btn && links){
+    btn.addEventListener('click', function(){
+      btn.classList.toggle('open');
+      links.classList.toggle('open');
+    });
+    links.querySelectorAll('a').forEach(function(a){
+      a.addEventListener('click', function(){ btn.classList.remove('open'); links.classList.remove('open'); });
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -15,10 +15,15 @@
     <ul class="nav-links">
       <li><a href="ml-fundamentals.html">ML Fundamentals</a></li>
       <li><a href="explore.html">Explore Data</a></li>
+      <li><a href="statistics.html">Statistics</a></li>
       <li><a href="preprocess.html">Data Prep</a></li>
       <li><a href="regression.html" class="active">Regression</a></li>
       <li><a href="classification.html">Classification</a></li>
+      <li><a href="supervised.html">Supervised ML</a></li>
+      <li><a href="unsupervised.html">Unsupervised ML</a></li>
+      <li><a href="deep-learning.html">Deep Learning</a></li>
     </ul>
+    <button class="nav-hamburger" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
   </div>
 </nav>
 
@@ -134,7 +139,99 @@
     </div>
   </section>
 
-  <!-- ── SECTION 3: Iris Applied ── -->
+  <!-- ── SECTION 3: Polynomial Regression ── -->
+  <section class="section">
+    <div class="section-title">Polynomial Regression — Fitting Curves</div>
+    <p class="section-desc">
+      Linear regression draws a straight line. But real-world data is often curved.
+      Polynomial regression adds extra features — x², x³, … — so the same linear equation can bend to fit the data.
+      Change the degree below and watch the tradeoff between <em>underfitting</em> and <em>overfitting</em>.
+    </p>
+
+    <div class="card">
+      <div class="viz-grid">
+        <div>
+          <div id="poly-plot" class="chart-container"></div>
+          <p class="hint">Data generated from sin(1.5x) + noise. The line/curve is fit by minimising squared error — same as linear regression.</p>
+        </div>
+        <div>
+          <div style="margin-bottom:.75rem;">
+            <div style="font-size:.75rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.5rem;">Polynomial Degree</div>
+            <div class="toggle-group" style="flex-wrap:wrap; gap:4px;" id="poly-degree-btns">
+              <button class="toggle-btn poly-deg" data-deg="1">1</button>
+              <button class="toggle-btn poly-deg" data-deg="2">2</button>
+              <button class="toggle-btn poly-deg active" data-deg="3">3</button>
+              <button class="toggle-btn poly-deg" data-deg="4">4</button>
+              <button class="toggle-btn poly-deg" data-deg="5">5</button>
+              <button class="toggle-btn poly-deg" data-deg="7">7</button>
+              <button class="toggle-btn poly-deg" data-deg="9">9</button>
+            </div>
+          </div>
+
+          <div class="metric-badges" style="margin-bottom:.75rem;">
+            <div class="badge r2"><span class="lbl">R²</span><span class="val" id="poly-r2">—</span></div>
+            <div class="badge rmse"><span class="lbl">RMSE</span><span class="val" id="poly-rmse">—</span></div>
+          </div>
+
+          <div id="poly-verdict" style="border-radius:10px; padding:.8rem 1rem; font-size:.84rem; font-weight:600; margin-bottom:.75rem;"></div>
+          <div id="poly-formula" style="font-size:.75rem; font-family:monospace; color:var(--muted); background:var(--bg); padding:.6rem .75rem; border-radius:8px; word-break:break-all;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem; margin-top:1rem;">
+      <div class="card" style="border-top:3px solid #94A3B8;">
+        <h4 style="font-size:.88rem; font-weight:700; margin-bottom:.3rem; color:#475569;">Degree 1 — Underfitting</h4>
+        <p style="font-size:.82rem; color:var(--muted);">A straight line can't capture a curve. High bias — the model is too simple to represent the true pattern. Low R².</p>
+      </div>
+      <div class="card" style="border-top:3px solid #059669;">
+        <h4 style="font-size:.88rem; font-weight:700; margin-bottom:.3rem; color:#059669;">Degree 3–5 — Good fit</h4>
+        <p style="font-size:.82rem; color:var(--muted);">The model captures the true shape without memorising noise. High R², smooth curve. The sweet spot.</p>
+      </div>
+      <div class="card" style="border-top:3px solid #DB2777;">
+        <h4 style="font-size:.88rem; font-weight:700; margin-bottom:.3rem; color:#DB2777;">Degree 9 — Overfitting</h4>
+        <p style="font-size:.82rem; color:var(--muted);">The curve contorts to pass through every training point, including noise. R² ≈ 1 on training data but fails on new data. High variance.</p>
+      </div>
+    </div>
+
+    <div class="warn-box" style="margin-top:1rem;">
+      <strong>Why does this matter?</strong> In practice you don't know the "true" degree. You split your data into train and validation sets, fit at multiple degrees, and pick the degree with the lowest <em>validation</em> error — not training error. This is regularisation by model selection.
+    </div>
+
+    <details class="code-block" style="margin-top:1rem;">
+      <summary><span class="arrow">▶</span> Python — Polynomial regression with scikit-learn</summary>
+      <pre><code class="language-python">import numpy as np
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.linear_model import LinearRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.metrics import r2_score
+from sklearn.model_selection import train_test_split
+
+# Toy example: noisy sine curve
+rng = np.random.default_rng(42)
+X = rng.uniform(0, 4, size=20).reshape(-1, 1)
+y = np.sin(1.5 * X.ravel()) + rng.normal(0, 0.2, size=20)
+
+X_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.3, random_state=42)
+
+for degree in [1, 2, 3, 5, 9]:
+    model = make_pipeline(
+        PolynomialFeatures(degree),
+        LinearRegression()
+    )
+    model.fit(X_train, y_train)
+    train_r2 = r2_score(y_train, model.predict(X_train))
+    val_r2   = r2_score(y_val,   model.predict(X_val))
+    print(f"Degree {degree}: train R²={train_r2:.3f}, val R²={val_r2:.3f}")
+
+# Degree 1: train R²=0.321, val R²=0.234   ← underfitting
+# Degree 3: train R²=0.921, val R²=0.887   ← good fit
+# Degree 9: train R²=0.999, val R²=-2.140  ← overfitting!
+</code></pre>
+    </details>
+  </section>
+
+  <!-- ── SECTION 4: Iris Applied ── -->
   <section class="section">
     <div class="iris-section-badge">🌸 Applied to the Iris Dataset</div>
     <div class="section-title">Predicting Petal Length from Petal Width</div>
@@ -211,5 +308,24 @@ print(f"R²:   {r2:.4f}")
 <script src="js/iris-data.js"></script>
 <script src="js/regression.js"></script>
 <script>document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());</script>
+<script>
+(function(){
+  var nav = document.querySelector('nav');
+  window.addEventListener('scroll', function(){
+    nav.classList.toggle('scrolled', window.scrollY > 8);
+  }, {passive:true});
+  var btn = document.querySelector('.nav-hamburger');
+  var links = document.querySelector('.nav-links');
+  if(btn && links){
+    btn.addEventListener('click', function(){
+      btn.classList.toggle('open');
+      links.classList.toggle('open');
+    });
+    links.querySelectorAll('a').forEach(function(a){
+      a.addEventListener('click', function(){ btn.classList.remove('open'); links.classList.remove('open'); });
+    });
+  }
+})();
+</script>
 </body>
 </html>

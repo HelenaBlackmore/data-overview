@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deep Learning — Data</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="index.html">Data</a>
+    <ul class="nav-links">
+      <li><a href="ml-fundamentals.html">ML Fundamentals</a></li>
+      <li><a href="explore.html">Explore Data</a></li>
+      <li><a href="statistics.html">Statistics</a></li>
+      <li><a href="preprocess.html">Data Prep</a></li>
+      <li><a href="regression.html">Regression</a></li>
+      <li><a href="classification.html">Classification</a></li>
+      <li><a href="supervised.html">Supervised ML</a></li>
+      <li><a href="unsupervised.html">Unsupervised ML</a></li>
+      <li><a href="deep-learning.html" class="active">Deep Learning</a></li>
+    </ul>
+    <button class="nav-hamburger" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<main>
+  <div class="page-header">
+    <p class="breadcrumb"><a href="index.html">Home</a> / Deep Learning</p>
+    <h1>Deep Learning</h1>
+    <p>Neural networks with many layers — learning directly from raw data, at scale.</p>
+  </div>
+
+  <!-- ── HIERARCHY ── -->
+  <section class="section">
+    <div class="section-title">AI &rarr; Machine Learning &rarr; Deep Learning</div>
+    <p class="section-desc">Deep learning is a subset of ML, which is itself a subset of AI. Each level adds a more specific constraint on how learning happens.</p>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1rem; margin-bottom:1.5rem;">
+      <div class="card" style="border-top:3px solid #94A3B8;">
+        <div style="font-size:1.4rem; margin-bottom:.4rem;">🤖 Artificial Intelligence</div>
+        <p style="font-size:.85rem; color:var(--muted);">Any technique that makes a computer behave intelligently — including hand-written rules, search algorithms, and statistical models. The broadest category.</p>
+      </div>
+      <div class="card" style="border-top:3px solid #4F46E5;">
+        <div style="font-size:1.4rem; margin-bottom:.4rem;">📐 Machine Learning</div>
+        <p style="font-size:.85rem; color:var(--muted);">A subset of AI where the computer <em>learns from data</em> rather than following explicit rules. Includes linear models, trees, SVMs, clustering.</p>
+      </div>
+      <div class="card" style="border-top:3px solid #DB2777;">
+        <div style="font-size:1.4rem; margin-bottom:.4rem;">🧠 Deep Learning</div>
+        <p style="font-size:.85rem; color:var(--muted);">A subset of ML using <em>neural networks with many layers</em>. The depth lets models learn increasingly abstract representations — edges → shapes → faces.</p>
+      </div>
+    </div>
+
+    <div class="card" style="background:linear-gradient(135deg,#F8FAFC 0%,#EEF2FF 100%); border:none;">
+      <svg id="hierarchy-svg" style="width:100%; height:220px;"></svg>
+    </div>
+
+    <div class="warn-box" style="margin-top:1rem;">
+      <strong>When does deep learning win?</strong> When you have large amounts of raw, unstructured data (images, audio, text) and can afford the compute. For structured tabular data with thousands of rows, gradient-boosted trees often outperform neural networks with far less effort.
+    </div>
+  </section>
+
+  <!-- ── SINGLE NEURON ── -->
+  <section class="section">
+    <div class="section-title">A Single Neuron</div>
+    <p class="section-desc">A neuron is the building block of every neural network. It takes several inputs, multiplies each by a learned <em>weight</em>, adds a <em>bias</em>, then passes the result through an <em>activation function</em>.</p>
+
+    <div class="card">
+      <div class="viz-grid">
+        <div>
+          <svg id="neuron-svg" style="width:100%; height:280px;"></svg>
+        </div>
+        <div>
+          <div style="display:grid; gap:.6rem; margin-bottom:1rem;">
+            <div class="slider-wrap">
+              <label>Input x₁ <span id="n-x1-val">0.8</span></label>
+              <input type="range" id="n-x1" min="-2" max="2" value="0.8" step="0.1">
+            </div>
+            <div class="slider-wrap">
+              <label>Input x₂ <span id="n-x2-val">0.5</span></label>
+              <input type="range" id="n-x2" min="-2" max="2" value="0.5" step="0.1">
+            </div>
+            <div class="slider-wrap">
+              <label>Weight w₁ <span id="n-w1-val">0.6</span></label>
+              <input type="range" id="n-w1" min="-2" max="2" value="0.6" step="0.1">
+            </div>
+            <div class="slider-wrap">
+              <label>Weight w₂ <span id="n-w2-val">-0.4</span></label>
+              <input type="range" id="n-w2" min="-2" max="2" value="-0.4" step="0.1">
+            </div>
+            <div class="slider-wrap">
+              <label>Bias b <span id="n-b-val">0.1</span></label>
+              <input type="range" id="n-b" min="-2" max="2" value="0.1" step="0.1">
+            </div>
+          </div>
+          <div style="background:var(--accent-bg); border-radius:10px; padding:1rem;">
+            <div style="font-size:.72rem; font-weight:700; color:var(--accent-dark); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.4rem;">Computation</div>
+            <div id="neuron-calc" style="font-size:.85rem; font-family:monospace; color:var(--text); line-height:1.9;"></div>
+            <div style="margin-top:.6rem; font-size:.72rem; font-weight:700; color:var(--accent-dark); text-transform:uppercase; letter-spacing:.05em;">Output (ReLU activation)</div>
+            <div id="neuron-output" style="font-size:2rem; font-weight:900; color:var(--accent); font-variant-numeric:tabular-nums;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="formula" style="margin-top:1rem;">
+      z = w₁·x₁ + w₂·x₂ + b &nbsp;&nbsp;→&nbsp;&nbsp; output = activation(z)
+    </div>
+  </section>
+
+  <!-- ── ACTIVATION FUNCTIONS ── -->
+  <section class="section">
+    <div class="section-title">Activation Functions</div>
+    <p class="section-desc">Without an activation function every neuron is just a linear equation, and stacking them gains nothing. Activations introduce <em>non-linearity</em> — the property that lets deep networks learn complex patterns.</p>
+
+    <div class="card">
+      <div class="viz-grid">
+        <div>
+          <svg id="activation-svg" style="width:100%; height:280px;"></svg>
+          <p class="hint" id="activation-hint"></p>
+        </div>
+        <div>
+          <div class="toggle-group" style="flex-direction:column; width:100%;">
+            <button class="toggle-btn active" id="act-relu" style="border-right:none; border-bottom:1px solid var(--border);">ReLU</button>
+            <button class="toggle-btn" id="act-sigmoid" style="border-right:none; border-bottom:1px solid var(--border);">Sigmoid</button>
+            <button class="toggle-btn" id="act-tanh" style="border-right:none; border-bottom:1px solid var(--border);">Tanh</button>
+            <button class="toggle-btn" id="act-leaky" style="border-right:none;">Leaky ReLU</button>
+          </div>
+          <div id="activation-info" style="margin-top:1rem;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── NETWORK DIAGRAM ── -->
+  <section class="section">
+    <div class="section-title">A Neural Network — Forward Pass</div>
+    <p class="section-desc">Stack many neurons into layers. Each layer learns to detect increasingly abstract features. Click <strong>Run Forward Pass</strong> to watch values flow from inputs to output — each node shows its activation.</p>
+
+    <div class="card">
+      <div style="display:flex; gap:.75rem; align-items:center; flex-wrap:wrap; margin-bottom:1rem;">
+        <button class="btn btn-outline" id="nn-run">▶ Run Forward Pass</button>
+        <button class="btn btn-outline" id="nn-reset">↺ Reset</button>
+        <div id="nn-badge" style="display:inline-flex;align-items:center;gap:.4rem;background:var(--accent-bg);color:var(--accent-dark);border-radius:20px;padding:.2rem .9rem;font-size:.8rem;font-weight:700;"></div>
+      </div>
+      <svg id="nn-svg" style="width:100%; height:360px;"></svg>
+      <div id="nn-desc" class="explainer" style="margin-top:.75rem; font-size:.84rem;"></div>
+    </div>
+
+    <details class="code-block" style="margin-top:1rem;">
+      <summary><span class="arrow">▶</span> Python — Building a neural network with Keras</summary>
+      <pre><code class="language-python">import numpy as np
+from tensorflow import keras
+from tensorflow.keras import layers
+
+# A simple feedforward network (same shape as the diagram above)
+model = keras.Sequential([
+    layers.Input(shape=(3,)),          # 3 input features
+    layers.Dense(4, activation='relu'),# hidden layer 1: 4 neurons
+    layers.Dense(4, activation='relu'),# hidden layer 2: 4 neurons
+    layers.Dense(2, activation='softmax')  # output: 2 classes
+])
+
+model.summary()
+# Total params: 3*4+4 + 4*4+4 + 4*2+2 = 50
+
+model.compile(
+    optimizer='adam',
+    loss='sparse_categorical_crossentropy',
+    metrics=['accuracy']
+)
+
+# Train
+history = model.fit(X_train, y_train, epochs=50, batch_size=32, validation_split=0.2)
+</code></pre>
+    </details>
+  </section>
+
+  <!-- ── TRAINING LOOP ── -->
+  <section class="section">
+    <div class="section-title">The Training Loop</div>
+    <p class="section-desc">Training a neural network repeats four steps for every batch of data until the loss stops improving.</p>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem; margin-bottom:1.5rem;">
+      <div class="card" style="border-top:3px solid #4F46E5; position:relative;">
+        <div style="position:absolute;top:-1px;right:1rem;background:#4F46E5;color:white;font-size:.7rem;font-weight:800;padding:.15rem .55rem;border-radius:0 0 6px 6px;">STEP 1</div>
+        <h3 style="font-size:.95rem; font-weight:700; margin-bottom:.3rem; margin-top:.5rem;">Forward Pass</h3>
+        <p style="font-size:.83rem; color:var(--muted);">Feed a batch of inputs through the network, layer by layer, to produce predictions.</p>
+        <div class="formula" style="margin-top:.6rem;">ŷ = network(x)</div>
+      </div>
+      <div class="card" style="border-top:3px solid #DB2777; position:relative;">
+        <div style="position:absolute;top:-1px;right:1rem;background:#DB2777;color:white;font-size:.7rem;font-weight:800;padding:.15rem .55rem;border-radius:0 0 6px 6px;">STEP 2</div>
+        <h3 style="font-size:.95rem; font-weight:700; margin-bottom:.3rem; margin-top:.5rem;">Compute Loss</h3>
+        <p style="font-size:.83rem; color:var(--muted);">Compare predictions to the true labels using a loss function. A single number that measures how wrong we are.</p>
+        <div class="formula" style="margin-top:.6rem;">L = loss(ŷ, y)</div>
+      </div>
+      <div class="card" style="border-top:3px solid #B45309; position:relative;">
+        <div style="position:absolute;top:-1px;right:1rem;background:#B45309;color:white;font-size:.7rem;font-weight:800;padding:.15rem .55rem;border-radius:0 0 6px 6px;">STEP 3</div>
+        <h3 style="font-size:.95rem; font-weight:700; margin-bottom:.3rem; margin-top:.5rem;">Backpropagation</h3>
+        <p style="font-size:.83rem; color:var(--muted);">Compute how much each weight contributed to the loss using the chain rule. Work backwards through the network.</p>
+        <div class="formula" style="margin-top:.6rem;">∂L/∂w for every w</div>
+      </div>
+      <div class="card" style="border-top:3px solid #059669; position:relative;">
+        <div style="position:absolute;top:-1px;right:1rem;background:#059669;color:white;font-size:.7rem;font-weight:800;padding:.15rem .55rem;border-radius:0 0 6px 6px;">STEP 4</div>
+        <h3 style="font-size:.95rem; font-weight:700; margin-bottom:.3rem; margin-top:.5rem;">Update Weights</h3>
+        <p style="font-size:.83rem; color:var(--muted);">Nudge each weight slightly in the direction that reduces the loss. Repeat for the next batch.</p>
+        <div class="formula" style="margin-top:.6rem;">w ← w − η · ∂L/∂w</div>
+      </div>
+    </div>
+
+    <!-- Loss curve -->
+    <div class="card">
+      <h3 style="font-size:1rem; font-weight:700; margin-bottom:.3rem;">Simulated Training — Loss over Epochs</h3>
+      <p style="font-size:.85rem; color:var(--muted); margin-bottom:1rem;">This simulates what a real training loss curve looks like. The model gets better with each epoch, but progress slows — and validation loss can start rising (overfitting).</p>
+      <div style="display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; margin-bottom:1rem;">
+        <button class="btn btn-outline" id="loss-play">▶ Train</button>
+        <button class="btn btn-outline" id="loss-reset">↺ Reset</button>
+        <div class="slider-wrap" style="flex:1; min-width:180px; margin:0;">
+          <label style="font-size:.8rem;">Learning rate η &nbsp;<span id="lr-val">0.010</span></label>
+          <input type="range" id="lr-slider" min="0.001" max="0.1" value="0.01" step="0.001">
+        </div>
+      </div>
+      <svg id="loss-svg" style="width:100%; height:220px;"></svg>
+      <div id="loss-desc" class="explainer" style="margin-top:.75rem; font-size:.84rem;"></div>
+    </div>
+
+    <details class="code-block" style="margin-top:1rem;">
+      <summary><span class="arrow">▶</span> Python — The training loop (PyTorch style)</summary>
+      <pre><code class="language-python">import torch
+import torch.nn as nn
+
+model    = MyNetwork()
+optimizer = torch.optim.Adam(model.parameters(), lr=0.01)
+loss_fn   = nn.CrossEntropyLoss()
+
+for epoch in range(100):
+    for X_batch, y_batch in dataloader:
+
+        # Step 1: Forward pass
+        predictions = model(X_batch)
+
+        # Step 2: Compute loss
+        loss = loss_fn(predictions, y_batch)
+
+        # Step 3: Backpropagation
+        optimizer.zero_grad()   # clear old gradients
+        loss.backward()         # compute gradients (chain rule)
+
+        # Step 4: Update weights
+        optimizer.step()        # w = w - lr * gradient
+
+    print(f"Epoch {epoch+1}, Loss: {loss.item():.4f}")
+</code></pre>
+    </details>
+  </section>
+
+  <!-- ── GRADIENT DESCENT ── -->
+  <section class="section">
+    <div class="section-title">Gradient Descent</div>
+    <p class="section-desc">Imagine the loss as a hilly landscape. Gradient descent finds the lowest valley by always stepping in the direction of steepest downhill. The learning rate controls how large each step is.</p>
+
+    <div class="card">
+      <div class="viz-grid">
+        <div>
+          <svg id="gd-svg" style="width:100%; height:280px;"></svg>
+          <div style="display:flex; gap:.5rem; margin-top:.75rem; flex-wrap:wrap;">
+            <button class="btn btn-outline" id="gd-step">One Step</button>
+            <button class="btn btn-outline" id="gd-run">Run to minimum</button>
+            <button class="btn btn-outline" id="gd-reset">↺ Reset</button>
+          </div>
+          <p class="hint" id="gd-hint"></p>
+        </div>
+        <div>
+          <div class="slider-wrap">
+            <label>Learning rate η <span id="gd-lr-val">0.10</span></label>
+            <input type="range" id="gd-lr" min="0.01" max="0.8" value="0.1" step="0.01">
+          </div>
+          <div id="gd-info" style="margin-top:1rem; padding:1rem; background:var(--bg); border-radius:10px; font-size:.85rem;"></div>
+          <div class="explainer" style="margin-top:1rem; font-size:.82rem;">
+            <strong>Too large a learning rate:</strong> the ball overshoots the valley and may diverge.<br><br>
+            <strong>Too small:</strong> training is very slow and can get stuck in local minima.<br><br>
+            <strong>Adam</strong> (the most common optimiser) adapts the learning rate per weight automatically.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <details class="code-block" style="margin-top:1rem;">
+      <summary><span class="arrow">▶</span> Python — Gradient descent from scratch</summary>
+      <pre><code class="language-python">import numpy as np
+
+# Simple 1D loss: L(w) = w²  (minimum at w=0)
+def loss(w):       return w**2
+def gradient(w):   return 2*w   # dL/dw
+
+w = 4.0          # starting weight
+lr = 0.1         # learning rate
+
+for step in range(20):
+    grad = gradient(w)
+    w = w - lr * grad        # gradient descent update
+    print(f"Step {step+1:2d}: w={w:.4f}, L={loss(w):.4f}")
+
+# Step  1: w=3.2000, L=10.2400
+# Step  5: w=1.3107, L=1.7180
+# Step 10: w=0.4295, L=0.1845
+# Step 20: w=0.0461, L=0.0021
+</code></pre>
+    </details>
+  </section>
+
+  <!-- ── ARCHITECTURES ── -->
+  <section class="section">
+    <div class="section-title">Key Architectures</div>
+    <p class="section-desc">Different problem types call for different network shapes. Each architecture is designed to exploit the natural structure of its input data.</p>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1rem;">
+
+      <div class="card" style="border-top:3px solid #4F46E5;">
+        <div style="font-size:1.5rem; margin-bottom:.5rem;">🖼️ CNN</div>
+        <h3 style="font-size:.95rem; font-weight:700; margin-bottom:.3rem;">Convolutional Neural Network</h3>
+        <p style="font-size:.83rem; color:var(--muted); margin-bottom:.6rem;">Designed for grid-like data (images, video). Convolutional layers learn local patterns — edges, then textures, then objects. The same filter slides across the whole image, so the network learns <em>location-invariant</em> features.</p>
+        <div class="tag-row">
+          <span class="tag blue">Images</span>
+          <span class="tag purple">Video</span>
+          <span class="tag green">Medical scans</span>
+        </div>
+        <div class="formula" style="margin-top:.75rem; font-size:.75rem;">Input → Conv → Pool → Conv → Pool → Dense → Output</div>
+        <details class="code-block" style="margin-top:.75rem;">
+          <summary><span class="arrow">▶</span> Keras CNN</summary>
+          <pre><code class="language-python">from tensorflow.keras import layers, models
+
+model = models.Sequential([
+    layers.Input(shape=(28, 28, 1)),      # 28×28 greyscale image
+    layers.Conv2D(32, (3,3), activation='relu'),
+    layers.MaxPooling2D((2,2)),
+    layers.Conv2D(64, (3,3), activation='relu'),
+    layers.MaxPooling2D((2,2)),
+    layers.Flatten(),
+    layers.Dense(64, activation='relu'),
+    layers.Dense(10, activation='softmax')  # 10 digit classes
+])
+# ~93% accuracy on MNIST with ~5 epochs</code></pre>
+        </details>
+      </div>
+
+      <div class="card" style="border-top:3px solid #059669;">
+        <div style="font-size:1.5rem; margin-bottom:.5rem;">📝 RNN / LSTM</div>
+        <h3 style="font-size:.95rem; font-weight:700; margin-bottom:.3rem;">Recurrent Neural Network</h3>
+        <p style="font-size:.83rem; color:var(--muted); margin-bottom:.6rem;">Designed for <em>sequential</em> data where order matters. Each step passes a hidden state to the next, giving the network a form of memory. LSTMs solve the vanishing gradient problem in plain RNNs, enabling longer-range dependencies.</p>
+        <div class="tag-row">
+          <span class="tag green">Time series</span>
+          <span class="tag blue">NLP (pre-2017)</span>
+          <span class="tag amber">Speech</span>
+        </div>
+        <div class="formula" style="margin-top:.75rem; font-size:.75rem;">h_t = f(W·x_t + U·h_{t-1} + b)</div>
+        <details class="code-block" style="margin-top:.75rem;">
+          <summary><span class="arrow">▶</span> Keras LSTM</summary>
+          <pre><code class="language-python">from tensorflow.keras import layers, models
+
+model = models.Sequential([
+    layers.Input(shape=(30, 1)),   # 30 timesteps, 1 feature
+    layers.LSTM(64, return_sequences=True),
+    layers.LSTM(32),
+    layers.Dense(1)                # predict next value
+])
+model.compile(optimizer='adam', loss='mse')
+# Good starting point for univariate time series forecasting</code></pre>
+        </details>
+      </div>
+
+      <div class="card" style="border-top:3px solid #DB2777;">
+        <div style="font-size:1.5rem; margin-bottom:.5rem;">🤗 Transformer</div>
+        <h3 style="font-size:.95rem; font-weight:700; margin-bottom:.3rem;">Transformer &amp; Attention</h3>
+        <p style="font-size:.83rem; color:var(--muted); margin-bottom:.6rem;">Replaced RNNs for most sequence tasks in 2017. Instead of processing one step at a time, the <em>attention mechanism</em> lets every token look at every other token simultaneously — dramatically faster to train and better at long-range dependencies. GPT, BERT, and all modern LLMs are Transformers.</p>
+        <div class="tag-row">
+          <span class="tag pink">LLMs (GPT, BERT)</span>
+          <span class="tag teal">Translation</span>
+          <span class="tag purple">Vision (ViT)</span>
+        </div>
+        <div class="formula" style="margin-top:.75rem; font-size:.75rem;">Attention(Q,K,V) = softmax(QKᵀ/√d)·V</div>
+        <details class="code-block" style="margin-top:.75rem;">
+          <summary><span class="arrow">▶</span> HuggingFace Transformers</summary>
+          <pre><code class="language-python">from transformers import pipeline
+
+# Sentiment analysis with a pre-trained BERT model
+classifier = pipeline("sentiment-analysis")
+result = classifier("This course is really helpful!")
+# [{'label': 'POSITIVE', 'score': 0.9998}]
+
+# No training needed — transfer learning from a model
+# trained on millions of examples</code></pre>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── DL vs ML ── -->
+  <section class="section">
+    <div class="section-title">Deep Learning vs Traditional ML</div>
+    <p class="section-desc">Deep learning is powerful but not always the right tool. Understanding when to use it prevents wasted compute and complexity.</p>
+
+    <div class="card">
+      <table style="width:100%; border-collapse:collapse; font-size:.87rem;">
+        <thead>
+          <tr style="border-bottom:2px solid var(--border);">
+            <th style="text-align:left; padding:.7rem; color:var(--muted); font-size:.75rem; text-transform:uppercase; letter-spacing:.04em; width:22%;"></th>
+            <th style="text-align:center; padding:.7rem; color:#4F46E5; font-size:.82rem; font-weight:700;">Deep Learning</th>
+            <th style="text-align:center; padding:.7rem; color:#059669; font-size:.82rem; font-weight:700;">Traditional ML</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:.65rem; font-weight:600;">Data needed</td>
+            <td style="text-align:center; padding:.65rem; color:#B45309;">Millions of examples</td>
+            <td style="text-align:center; padding:.65rem; color:#059669;">Hundreds to thousands</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:.65rem; font-weight:600;">Feature engineering</td>
+            <td style="text-align:center; padding:.65rem; color:#059669;">Learns features automatically</td>
+            <td style="text-align:center; padding:.65rem; color:#B45309;">Often requires manual features</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:.65rem; font-weight:600;">Interpretability</td>
+            <td style="text-align:center; padding:.65rem; color:#B45309;">Black box — hard to explain</td>
+            <td style="text-align:center; padding:.65rem; color:#059669;">Often interpretable (trees, linear)</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:.65rem; font-weight:600;">Compute</td>
+            <td style="text-align:center; padding:.65rem; color:#B45309;">Requires GPU, hours to days</td>
+            <td style="text-align:center; padding:.65rem; color:#059669;">CPU, seconds to minutes</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:.65rem; font-weight:600;">Structured data</td>
+            <td style="text-align:center; padding:.65rem; color:#B45309;">Often outperformed by boosting</td>
+            <td style="text-align:center; padding:.65rem; color:#059669;">XGBoost, Random Forest excel</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:.65rem; font-weight:600;">Images / text / audio</td>
+            <td style="text-align:center; padding:.65rem; color:#059669;">State of the art</td>
+            <td style="text-align:center; padding:.65rem; color:#B45309;">Requires heavy hand-crafting</td>
+          </tr>
+          <tr>
+            <td style="padding:.65rem; font-weight:600;">Transfer learning</td>
+            <td style="text-align:center; padding:.65rem; color:#059669;">Pre-trained models widely available</td>
+            <td style="text-align:center; padding:.65rem; color:var(--muted);">Limited</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1rem; margin-top:1rem;">
+      <div class="card" style="border-top:3px solid #4F46E5;">
+        <h4 style="font-size:.88rem; font-weight:700; margin-bottom:.4rem;">Use deep learning when…</h4>
+        <ul style="font-size:.82rem; color:var(--muted); padding-left:1.1rem; line-height:1.9;">
+          <li>Input is images, text, or audio</li>
+          <li>You have 100k+ labelled examples</li>
+          <li>A pre-trained model exists for your task</li>
+          <li>Accuracy matters more than explainability</li>
+        </ul>
+      </div>
+      <div class="card" style="border-top:3px solid #059669;">
+        <h4 style="font-size:.88rem; font-weight:700; margin-bottom:.4rem;">Stick with traditional ML when…</h4>
+        <ul style="font-size:.82rem; color:var(--muted); padding-left:1.1rem; line-height:1.9;">
+          <li>Data is tabular / structured</li>
+          <li>Dataset is small (&lt;50k rows)</li>
+          <li>You need to explain decisions</li>
+          <li>Compute budget is limited</li>
+        </ul>
+      </div>
+      <div class="card" style="border-top:3px solid #DB2777;">
+        <h4 style="font-size:.88rem; font-weight:700; margin-bottom:.4rem;">Transfer learning cheat code</h4>
+        <p style="font-size:.82rem; color:var(--muted);">You rarely train from scratch. A model pre-trained on ImageNet (1M images) or Wikipedia (BERT) already knows low-level features. Fine-tune the last layer on your small dataset — often just a few hundred examples is enough.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── KEY TERMS ── -->
+  <section class="section">
+    <div class="section-title">Key Terms</div>
+    <div class="card">
+      <table style="width:100%; border-collapse:collapse; font-size:.87rem;">
+        <thead>
+          <tr style="border-bottom:2px solid var(--border);">
+            <th style="text-align:left; padding:.6rem .75rem; color:var(--muted); font-size:.75rem; text-transform:uppercase; letter-spacing:.04em; width:25%;">Term</th>
+            <th style="text-align:left; padding:.6rem .75rem; color:var(--muted); font-size:.75rem; text-transform:uppercase; letter-spacing:.04em;">What it means</th>
+          </tr>
+        </thead>
+        <tbody id="terms-table"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Built with D3.js · Dataset: Fisher Iris (UCI ML Repository) · Hosted on GitHub Pages
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+<script src="js/deep-learning.js"></script>
+<script>
+(function(){
+  var nav = document.querySelector('nav');
+  window.addEventListener('scroll', function(){ nav.classList.toggle('scrolled', window.scrollY > 8); }, {passive:true});
+  var btn = document.querySelector('.nav-hamburger');
+  var links = document.querySelector('.nav-links');
+  if(btn && links){
+    btn.addEventListener('click', function(){ btn.classList.toggle('open'); links.classList.toggle('open'); });
+    links.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ btn.classList.remove('open'); links.classList.remove('open'); }); });
+  }
+})();
+</script>
+</body>
+</html>
