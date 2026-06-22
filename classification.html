@@ -138,6 +138,36 @@
     <div class="explainer">
       <strong>Precision vs Recall tradeoff:</strong> Flagging more things as Positive raises Recall but drops Precision. Being more selective raises Precision but misses cases. F1 rewards a good balance.
     </div>
+
+    <details class="code-block" style="margin-top:1rem;">
+      <summary><span class="arrow">▶</span> Python — Confusion matrix &amp; classification report</summary>
+      <pre><code class="language-python">from sklearn.datasets import load_iris
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import (confusion_matrix, classification_report,
+                              accuracy_score, precision_score,
+                              recall_score, f1_score)
+
+X, y = load_iris(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+
+model = LogisticRegression(max_iter=200)
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+
+# Confusion matrix — rows = actual, columns = predicted
+print(confusion_matrix(y_test, y_pred))
+
+# Full per-class breakdown: precision, recall, F1, support
+print(classification_report(y_test, y_pred, target_names=load_iris().target_names))
+
+# Individual metrics (average='macro' treats all classes equally)
+print(f"Accuracy:  {accuracy_score(y_test, y_pred):.4f}")
+print(f"Precision: {precision_score(y_test, y_pred, average='macro'):.4f}")
+print(f"Recall:    {recall_score(y_test, y_pred, average='macro'):.4f}")
+print(f"F1:        {f1_score(y_test, y_pred, average='macro'):.4f}")
+</code></pre>
+    </details>
   </section>
 
   <!-- ── SECTION 2: ROC Curve (toy) ── -->
@@ -175,6 +205,35 @@
         </div>
       </div>
     </div>
+
+    <details class="code-block" style="margin-top:1rem;">
+      <summary><span class="arrow">▶</span> Python — ROC curve &amp; AUC with scikit-learn</summary>
+      <pre><code class="language-python">from sklearn.datasets import load_iris
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import roc_curve, roc_auc_score
+from sklearn.preprocessing import label_binarize
+import matplotlib.pyplot as plt
+
+iris = load_iris()
+# Binary problem: setosa (0) vs rest (1)
+y_binary = (iris.target != 0).astype(int)
+X_train, X_test, y_train, y_test = train_test_split(
+    iris.data, y_binary, test_size=0.3, random_state=42)
+
+model = LogisticRegression(max_iter=200).fit(X_train, y_train)
+y_scores = model.predict_proba(X_test)[:, 1]   # probability of class 1
+
+fpr, tpr, thresholds = roc_curve(y_test, y_scores)
+auc = roc_auc_score(y_test, y_scores)
+print(f"AUC: {auc:.4f}")
+
+plt.plot(fpr, tpr, label=f"AUC = {auc:.3f}")
+plt.plot([0,1],[0,1],'--', color='grey', label='Random')
+plt.xlabel('False Positive Rate'); plt.ylabel('True Positive Rate')
+plt.title('ROC Curve'); plt.legend(); plt.show()
+</code></pre>
+    </details>
   </section>
 
   <!-- ── SECTION 3: PR Curve (toy) ── -->
@@ -212,6 +271,29 @@
     <div class="warn-box" style="margin-top:1.25rem;">
       <strong>ROC vs PR — which to use?</strong> Use <strong>ROC/AUC</strong> for roughly balanced classes. Use <strong>PR curves</strong> when positives are rare (fraud, cancer diagnosis, anomaly detection).
     </div>
+
+    <details class="code-block" style="margin-top:1rem;">
+      <summary><span class="arrow">▶</span> Python — Precision-Recall curve</summary>
+      <pre><code class="language-python">from sklearn.metrics import precision_recall_curve, average_precision_score
+import matplotlib.pyplot as plt
+
+# Using the same binary model as above (setosa vs rest)
+precision, recall, thresholds = precision_recall_curve(y_test, y_scores)
+ap = average_precision_score(y_test, y_scores)
+print(f"Average Precision: {ap:.4f}")
+
+plt.plot(recall, precision, label=f"AP = {ap:.3f}")
+plt.axhline(y=y_test.mean(), color='grey', linestyle='--',
+            label=f'Baseline (prevalence = {y_test.mean():.2f})')
+plt.xlabel('Recall'); plt.ylabel('Precision')
+plt.title('Precision-Recall Curve')
+plt.legend(); plt.show()
+
+# For imbalanced data, compare:
+# ROC AUC: still high even when precision collapses
+# PR / Average Precision: reveals the real performance
+</code></pre>
+    </details>
   </section>
 
   <!-- ── SECTION 4: Iris Applied ── -->

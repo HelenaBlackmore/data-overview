@@ -216,6 +216,31 @@
         </div>
       </div>
     </div>
+
+    <details class="code-block" style="margin-top:1rem;">
+      <summary><span class="arrow">▶</span> Python — Your first ML model with scikit-learn</summary>
+      <pre><code class="language-python">from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score
+
+# 1. Load data
+X, y = load_iris(return_X_y=True)
+
+# 2. Split: 70% train, 30% test
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=42)
+
+# 3. Choose and fit a model
+model = KNeighborsClassifier(n_neighbors=5)
+model.fit(X_train, y_train)
+
+# 4. Evaluate on the held-out test set
+y_pred = model.predict(X_test)
+print(f"Accuracy: {accuracy_score(y_test, y_pred):.4f}")
+# Accuracy: 0.9778
+</code></pre>
+    </details>
   </section>
 
   <!-- ══════════════════════════════════════════════════════════

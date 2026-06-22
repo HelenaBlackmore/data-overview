@@ -93,6 +93,31 @@
         <p style="font-size:.82rem; color:var(--muted);">Categorical data or when you want the most popular value. E.g. most common shoe size, peak hour of website traffic.</p>
       </div>
     </div>
+
+    <details class="code-block" style="margin-top:1rem;">
+      <summary><span class="arrow">▶</span> Python — Mean, median &amp; mode with NumPy / pandas</summary>
+      <pre><code class="language-python">import numpy as np
+import pandas as pd
+from scipy import stats
+from sklearn.datasets import load_iris
+
+iris = load_iris()
+petal_lengths = iris.data[:, 2]   # petal length column
+
+mean   = np.mean(petal_lengths)        # 3.758
+median = np.median(petal_lengths)      # 4.35
+mode   = stats.mode(petal_lengths).mode  # most frequent value
+
+print(f"Mean:   {mean:.3f}")
+print(f"Median: {median:.3f}")
+print(f"Mode:   {mode:.3f}")
+
+# With pandas — works on a whole DataFrame at once
+df = pd.DataFrame(iris.data, columns=iris.feature_names)
+print(df.mean())    # column-wise means
+print(df.median())  # column-wise medians
+</code></pre>
+    </details>
   </section>
 
   <!-- ── VARIANCE & STD DEV ── -->
@@ -146,6 +171,36 @@
       <svg id="iris-spread-svg" class="chart-container" style="height:180px;"></svg>
       <div id="iris-spread-stats" style="display:flex; gap:1rem; flex-wrap:wrap; margin-top:.75rem; font-size:.84rem;"></div>
     </div>
+
+    <details class="code-block" style="margin-top:1rem;">
+      <summary><span class="arrow">▶</span> Python — Variance, std dev &amp; the 68-95-99.7 rule</summary>
+      <pre><code class="language-python">import numpy as np
+from sklearn.datasets import load_iris
+
+petal_lengths = load_iris().data[:, 2]
+
+var = np.var(petal_lengths)          # population variance
+std = np.std(petal_lengths)          # population std dev
+
+# ddof=1 gives the *sample* std dev (divides by n-1, unbiased)
+sample_std = np.std(petal_lengths, ddof=1)
+
+mean = np.mean(petal_lengths)
+print(f"Variance:   {var:.4f}")
+print(f"Std Dev:    {std:.4f}")
+print(f"Sample Std: {sample_std:.4f}")
+
+# 68-95-99.7 rule: how many values fall within 1/2/3 σ?
+for k in [1, 2, 3]:
+    within = np.sum(np.abs(petal_lengths - mean) <= k * std)
+    print(f"Within {k}σ: {within/len(petal_lengths)*100:.1f}% ({within} values)")
+
+# Output:
+# Within 1σ: 65.3% (98 values)
+# Within 2σ: 93.3% (140 values)
+# Within 3σ: 99.3% (149 values)
+</code></pre>
+    </details>
   </section>
 
   <!-- ── OUTLIERS ── -->
@@ -259,6 +314,33 @@ print(f"Std Deviation:     {data.std():.4f}")
         <tbody id="iris-stats-body"></tbody>
       </table>
     </div>
+
+    <details class="code-block" style="margin-top:1rem;">
+      <summary><span class="arrow">▶</span> Python — Summary statistics with pandas describe()</summary>
+      <pre><code class="language-python">import pandas as pd
+from sklearn.datasets import load_iris
+
+iris = load_iris()
+df = pd.DataFrame(iris.data, columns=iris.feature_names)
+df['species'] = [iris.target_names[t] for t in iris.target]
+
+# Single command to get count, mean, std, min, quartiles, max
+print(df.describe())
+
+# Per-species breakdown
+print(df.groupby('species').describe().T)
+
+# Or target specific stats per group
+summary = df.groupby('species').agg(
+    mean  =('petal length (cm)', 'mean'),
+    std   =('petal length (cm)', 'std'),
+    median=('petal length (cm)', 'median'),
+    q1    =('petal length (cm)', lambda x: x.quantile(0.25)),
+    q3    =('petal length (cm)', lambda x: x.quantile(0.75)),
+)
+print(summary.round(3))
+</code></pre>
+    </details>
   </section>
 </main>
 
